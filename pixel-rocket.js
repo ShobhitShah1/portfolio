@@ -749,11 +749,11 @@
             const catchBottomY = armY + 48; // topY + 6 pins align cleanly at armY
             const padBottomY = padY - 11;
 
-            const satX = clamp(Math.round(this.leftW * 0.48), 32, Math.max(32, this.leftW - 34));
-            const satY = clamp(Math.round(this.h * 0.34), 56, Math.max(68, this.h - 104));
-            const deployX = clamp(satX + 26, 40, Math.max(40, this.leftW - 14));
+            const satX = clamp(Math.round(this.leftW * 0.46), 32, Math.max(32, this.leftW - 34));
+            const satY = clamp(Math.round(this.h * 0.20), 40, Math.max(46, Math.round(this.h * 0.25)));
+            const deployX = clamp(satX + 30, 44, Math.max(44, this.leftW - 12));
             const deployY = satY + 46;
-            const arcY = clamp(Math.min(satY - 16, 36), 26, 42);
+            const arcY = clamp(Math.min(satY - 12, 34), 24, 40);
 
             return {
                 padY, towerTop, towerH, tw, towerX, catchX, armY, catchBottomY, padBottomY,
@@ -924,35 +924,51 @@
                             : lerp(0.88, 0.22, (u - 0.85) / 0.15);
                     armOpen = u < 0.88 ? 1 : lerp(1, 0, easeOut((u - 0.88) / 0.12));
 
-                    // Exact separated top stage starts directly from booster nose at splitF & ejects folded satellite
-                    const sepT = clamp((p - sepStartP) / 0.34, 0, 1);
+                    // Exact separated top stage starts directly from booster nose at splitF, deploys folded satellite cleanly left, then exits right-and-up off screen without overlapping satellite
+                    const sepT = clamp((p - sepStartP) / 0.45, 0, 1);
                     const uStartX = p3.x + Math.sin(sepAngle) * 21;
                     const uStartY = p3.y - Math.cos(sepAngle) * 21;
-                    const uEndX = Math.max(22, m.satX);
-                    const uEndY = Math.max(38, m.satY + 18);
-                    const upperMove = easeOut(clamp(sepT / 0.65, 0, 1));
+                    const uRelX = Math.max(m.satX + 22, uStartX + 4);
+                    const uRelY = Math.max(36, m.satY + 22);
+                    const relPhase = 0.34;
 
-                    upperX = lerp(uStartX, uEndX, upperMove);
-                    upperY = lerp(uStartY, uEndY, upperMove);
-                    upperAngle = lerp(sepAngle, -0.58, smoothstep(0.0, 0.45, sepT));
-                    showFreeUpper = sepT < 0.68;
-                    upperThrottle = sepT > 0.04 && sepT < 0.55 ? 0.86 : 0;
-                    upperFairing = sepT < 0.20;
+                    if (sepT <= relPhase) {
+                        const moveIn = easeOut(sepT / relPhase);
+                        upperX = lerp(uStartX, uRelX, moveIn);
+                        upperY = lerp(uStartY, uRelY, moveIn);
+                        upperAngle = lerp(sepAngle, 0.18, smoothstep(0.0, relPhase, sepT));
+                        upperThrottle = sepT > 0.04 ? 0.55 : 0;
+                    } else {
+                        const exitT = (sepT - relPhase) / (1 - relPhase);
+                        const accel = Math.pow(exitT, 1.55);
+                        const u0 = { x: uRelX, y: uRelY };
+                        const u1 = { x: uRelX + 56, y: Math.max(12, uRelY - 52) };
+                        const u2 = { x: Math.max(uRelX + 190, this.w * 0.52), y: -14 };
+                        const u3 = { x: Math.max(uRelX + 340, this.w * 0.80), y: -76 };
+                        const uPos = bezierPoint(u0, u1, u2, u3, accel);
+                        const uTan = bezierTangent(u0, u1, u2, u3, accel);
+                        upperX = uPos.x;
+                        upperY = uPos.y;
+                        upperAngle = lerp(0.18, clamp(Math.atan2(uTan.x, -uTan.y), 0.18, 1.15), smoothstep(0.0, 0.32, exitT));
+                        upperThrottle = 0.95;
+                    }
 
-                    // Fairing bay position directly along the separated upper stage's axis (+24 above its base)
+                    showFreeUpper = sepT < 0.99 && upperY > -68;
+                    upperFairing = sepT < 0.14;
+
                     const bayX = upperX + Math.sin(upperAngle) * 24;
                     const bayY = upperY - Math.cos(upperAngle) * 24;
                     fairingX = bayX;
                     fairingY = bayY;
                     fairingAngle = upperAngle;
 
-                    if (sepT >= 0.18 && sepT < 0.54) {
+                    if (sepT >= 0.12 && sepT < 0.36) {
                         showFairings = true;
-                        fairingT = (sepT - 0.18) / 0.36;
+                        fairingT = (sepT - 0.12) / 0.24;
                     }
-                    if (sepT >= 0.16) {
-                        const emerge = easeOut(clamp((sepT - 0.16) / 0.36, 0, 1));
-                        const wingReveal = smoothstep(0.46, 0.94, sepT);
+                    if (sepT >= 0.10) {
+                        const emerge = easeOut(clamp((sepT - 0.10) / (relPhase - 0.10), 0, 1));
+                        const wingReveal = smoothstep(relPhase + 0.04, 0.78, sepT);
                         showSatellite = true;
                         satX = lerp(bayX, m.satX, emerge) + Math.sin(this.time * 0.85) * 1.2 * wingReveal;
                         satY = lerp(bayY, m.satY, emerge) + Math.cos(this.time * 1.05) * 1.0 * wingReveal;

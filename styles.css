@@ -939,16 +939,18 @@ h1 {
     display: block;
 }
 
-.linkedin-icon {
-    color: #7ab4ff;
+.profile-icon .cat-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.linkedin-icon,
+.utility-icon {
+    color: var(--muted);
 }
 
 .github-icon {
-    color: #f1f3f8;
-}
-
-.utility-icon {
-    color: #b8c3d6;
+    color: #e4e4e7;
 }
 
 /* Creative Interactive Editorial + Dithered Earth Footer */
