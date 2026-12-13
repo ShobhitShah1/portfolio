@@ -327,12 +327,15 @@ button { font: inherit; }
 }
 
 .identity-name {
+    position: relative;
+    top: 2px;
     color: var(--text);
-    font: 500 24px/1.1 var(--serif);
+    font: 500 24px/1 var(--serif);
     letter-spacing: -0.015em;
 }
 
 .identity-dot {
+    flex: none;
     width: 5px;
     height: 5px;
     border-radius: 50%;
@@ -340,6 +343,7 @@ button { font: inherit; }
 }
 
 .identity-location {
+    line-height: 1;
     transition: color var(--duration-base) var(--ease-out);
 }
 
@@ -350,6 +354,7 @@ button { font: inherit; }
     margin-left: 2px;
     color: var(--available);
     font-size: 11px;
+    line-height: 1;
 }
 
 .availability span {
@@ -1120,4 +1125,199 @@ h1 {
     image-rendering: pixelated;
     image-rendering: crisp-edges;
     opacity: 1;
+}
+
+/* Hover Store Preview Card (Sleek Fanned Real Listing Showcase) */
+.store-preview {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 30;
+    width: 284px;
+    padding: 12px 12px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(14, 15, 19, 0.92);
+    box-shadow:
+        0 26px 56px -12px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(255, 255, 255, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(18px);
+    pointer-events: none;
+    opacity: 0;
+    translate: var(--sp-x, 0px) var(--sp-y, 0px);
+    transform-origin: var(--sp-origin, left bottom);
+    transform: scale(0.94);
+    transition:
+        opacity 150ms cubic-bezier(0.23, 1, 0.32, 1),
+        transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+        border-color 160ms ease;
+    will-change: transform, translate, opacity;
+}
+
+.store-preview[data-open] {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.store-preview[data-store="play"] {
+    border-color: rgba(28, 206, 121, 0.26);
+}
+
+.store-preview[data-store="app"] {
+    border-color: rgba(84, 162, 255, 0.32);
+}
+
+.sp-ambient {
+    position: absolute;
+    inset: -32px;
+    width: calc(100% + 64px);
+    height: calc(100% + 64px);
+    object-fit: cover;
+    filter: blur(34px) saturate(1.65);
+    opacity: 0.24;
+    transform: scale(1.1);
+}
+
+.sp-shots {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 0 10px;
+}
+
+.sp-shot-wrap {
+    position: relative;
+    width: 96px;
+    aspect-ratio: 9 / 16;
+    flex: none;
+    border-radius: 11px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #0d0e12;
+    box-shadow: 0 12px 26px -6px rgba(0, 0, 0, 0.72);
+    transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.sp-shot-wrap:first-child {
+    transform: translateX(12px) rotate(-5deg) scale(0.91);
+    filter: brightness(0.84);
+    z-index: 1;
+}
+
+.sp-shot-wrap:nth-child(2) {
+    transform: translateY(-2px);
+    z-index: 3;
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow: 0 16px 34px -6px rgba(0, 0, 0, 0.85);
+}
+
+.sp-shot-wrap:last-child {
+    transform: translateX(-12px) rotate(5deg) scale(0.91);
+    filter: brightness(0.84);
+    z-index: 2;
+}
+
+.sp-shot {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+}
+
+.sp-info {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-top: 2px;
+}
+
+.sp-app-icon {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 8px;
+    object-fit: cover;
+    box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.store-preview[data-store="app"] .sp-app-icon {
+    border-radius: 9px;
+}
+
+.sp-meta {
+    min-width: 0;
+    flex: 1;
+}
+
+.sp-title {
+    display: block;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sp-sub {
+    display: block;
+    margin-top: 2px;
+    color: rgba(250, 250, 250, 0.64);
+    font: 10px/1.2 var(--mono);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sp-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+    padding: 5px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(28, 206, 121, 0.36);
+    background: rgba(1, 135, 95, 0.28);
+    color: #9ff5c8;
+    font: 600 10.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: 0.01em;
+}
+
+.sp-cta img {
+    width: 12px;
+    height: 12px;
+    display: block;
+}
+
+.store-preview[data-store="app"] .sp-cta {
+    border-color: rgba(84, 162, 255, 0.42);
+    background: rgba(10, 132, 255, 0.26);
+    color: #a8d2ff;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 10px;
+}
+
+@media (hover: none), (pointer: coarse) {
+    .store-preview { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .store-preview {
+        transition: opacity 140ms ease;
+        transform: none !important;
+    }
+    .sp-shot-wrap {
+        transition: none;
+    }
 }

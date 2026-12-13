@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HD OG Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap">
+<style>
+  html, body { margin: 0; background: #0a0a0a; }
+  canvas { display: block; width: 1200px; height: 630px; }
+  .preload { position: absolute; opacity: 0; pointer-events: none; }
+</style>
+<script src="pixel-rocket.js"></script>
+</head>
+<body>
+<div class="preload">
+  <span style="font:500 34px 'Newsreader',serif">Shobhit Shah</span>
+  <span style="font:500 26px 'Caveat',cursive">Shipped to real users</span>
+</div>
+<canvas id="og" width="1200" height="630"></canvas>
+<div id="status" style="color:#a1a1a1;font:12px monospace;padding:8px">Rendering...</div>
+<script>
+(async () => {
+  const W = 1200, H = 630;
+  const PAD_X = 72;
+  const INNER_L = PAD_X;
+  const INNER_R = W - PAD_X;
+  const INNER_W = INNER_R - INNER_L;
+  const RAIL_H = 14;
+
+  function loadImg(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("Failed: " + src));
+      img.src = src;
+    });
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  await Promise.all([
+    document.fonts.load('500 34px "Newsreader"'),
+    document.fonts.load('500 26px "Caveat"'),
+  ]);
+  await document.fonts.ready;
+
+  const iconNames = [
+    "anything-icon.webp",
+    "everyspend-icon.webp",
+    "championspirit-icon.webp",
+    "vinea-icon.webp",
+    "dailysync-icon.webp",
+    "gigglam-icon.webp",
+    "photomontage-icon.webp",
+    "architram-icon.webp",
+    "noiretv-icon.webp",
+    "roofpair-icon.webp",
+    "fetangift-icon.webp",
+  ];
+
+  const [avatar, ...appIcons] = await Promise.all([
+    loadImg("store-assets/shobhit-avatar.webp"),
+    ...iconNames.map((n) => loadImg("store-assets/" + n)),
+  ]);
+
+  const canvas = document.getElementById("og");
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+
+  const UI_FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  const MONO_FONT = 'ui-monospace, "SFMono-Regular", Consolas, monospace';
+
+  // 1. Base background
+  ctx.fillStyle = "#0a0a0a";
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. Side dot matrices (matching .shell::before/after)
+  for (let side = 0; side < 2; side++) {
+    for (let x = 8; x < PAD_X - 4; x += 16) {
+      const distRatio = side === 0 ? x / PAD_X : (PAD_X - x) / PAD_X;
+      const alpha = Math.max(0, Math.min(0.25, distRatio * 0.27));
+      ctx.fillStyle = `rgba(161, 161, 161, ${alpha.toFixed(3)})`;
+      for (let y = 8; y < H; y += 16) {
+        const px = side === 0 ? x : INNER_R + x;
+        ctx.beginPath();
+        ctx.arc(px, y, 1.15, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // 3. Inner frame clip
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(INNER_L, 0, INNER_W, H);
+  ctx.clip();
+
+  // Exact top orbital banner from site: 264x52 -> 4x crisp scale = 1056x208 flush at top
+  const orbW = 264;
+  const orbH = 52;
+  const BANNER_H = orbH * 4;
+  const orbCanvas = document.createElement("canvas");
+  orbCanvas.width = orbW;
+  orbCanvas.height = orbH;
+  const orbCtx = orbCanvas.getContext("2d");
+  const orbScene = new window.PixelRocket.OrbitalBannerScene(orbW, orbH);
+  orbScene.time = 11.8;
+  const origCrest = orbScene._crestAt.bind(orbScene);
+  orbScene._crestAt = (nx, t) => {
+    const res = origCrest(nx, t);
+    res.crestY = orbH * 0.56 + (res.crestY - orbH * 0.56) * 0.85;
+    return res;
+  };
+  orbScene.draw(orbCtx, false);
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(orbCanvas, INNER_L, 0, INNER_W, BANNER_H);
+  ctx.restore();
+
+  // Exact .orbital-map::before radial screen glow
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  const orbGlow = ctx.createRadialGradient(
+    INNER_L + INNER_W * 0.70, BANNER_H * 0.33, 0,
+    INNER_L + INNER_W * 0.70, BANNER_H * 0.33, INNER_W * 0.68
+  );
+  orbGlow.addColorStop(0, "rgba(44, 79, 133, 0.30)");
+  orbGlow.addColorStop(1, "rgba(44, 79, 133, 0)");
+  ctx.fillStyle = orbGlow;
+  ctx.fillRect(INNER_L, 0, INNER_W, H);
+  ctx.restore();
+
+  // 4. Bottom hatched rail band
+  const drawRail = (y) => {
+    ctx.fillStyle = "rgba(255, 255, 255, 0.055)";
+    for (let rx = INNER_L + 3; rx < INNER_R; rx += 6) {
+      for (let ry = y + 3; ry < y + RAIL_H - 1; ry += 6) {
+        ctx.fillRect(rx, ry, 1.2, 1.2);
+      }
+    }
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.11)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(INNER_L, y + 0.5);
+    ctx.lineTo(INNER_R, y + 0.5);
+    ctx.moveTo(INNER_L, y + RAIL_H - 0.5);
+    ctx.lineTo(INNER_R, y + RAIL_H - 0.5);
+    ctx.stroke();
+    ctx.restore();
+  };
+  drawRail(H - RAIL_H);
+
+  // 5. Strict left & right content columns
+  const CONTENT_X = INNER_L + 60;
+  const RIGHT_EDGE = INNER_R - 60;
+  const CONTENT_W = RIGHT_EDGE - CONTENT_X;
+
+  // Identity row cleanly below the orbital banner
+  const AVATAR_Y = 224;
+  ctx.save();
+  roundRectPath(ctx, CONTENT_X, AVATAR_Y, 48, 48, 11);
+  ctx.clip();
+  const avSize = Math.min(avatar.width, avatar.height);
+  const avX = (avatar.width - avSize) / 2;
+  const avY = (avatar.height - avSize) * 0.2;
+  ctx.drawImage(avatar, avX, avY, avSize, avSize, CONTENT_X, AVATAR_Y, 48, 48);
+  ctx.restore();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+  ctx.lineWidth = 1;
+  roundRectPath(ctx, CONTENT_X + 0.5, AVATAR_Y + 0.5, 47, 47, 11);
+  ctx.stroke();
+
+  ctx.fillStyle = "#fafafa";
+  ctx.font = '500 32px "Newsreader", Georgia, serif';
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText("Shobhit Shah", CONTENT_X + 62, AVATAR_Y + 26);
+
+  ctx.fillStyle = "#a1a1a1";
+  ctx.font = `400 13.5px ${MONO_FONT}`;
+  ctx.fillText("React Native & AI Engineer · Surat, India", CONTENT_X + 63, AVATAR_Y + 46);
+
+  // 6. Single-line bold headline: "I build mobile apps with AI"
+  const HEAD_Y = 338;
+  ctx.font = `700 58px ${UI_FONT}`;
+  ctx.fillStyle = "#fafafa";
+  const prefix = "I build mobile apps with ";
+  ctx.fillText(prefix, CONTENT_X, HEAD_Y);
+  const prefixW = ctx.measureText(prefix).width;
+
+  const aiGrad = ctx.createLinearGradient(CONTENT_X + prefixW, HEAD_Y - 52, CONTENT_X + prefixW + 74, HEAD_Y + 6);
+  aiGrad.addColorStop(0, "#54a2ff");
+  aiGrad.addColorStop(0.35, "#96c3ff");
+  aiGrad.addColorStop(0.64, "#fafafa");
+  aiGrad.addColorStop(1, "#eb9468");
+  ctx.fillStyle = aiGrad;
+  ctx.font = `800 58px ${UI_FONT}`;
+  ctx.fillText("AI", CONTENT_X + prefixW, HEAD_Y);
+
+  // 7. Clean 2-line subtitle without em-dash
+  const subY1 = 390;
+  const subY2 = 422;
+  const drawSegments = (segs, startX, y) => {
+    let cx = startX;
+    for (const [text, bold] of segs) {
+      ctx.font = `${bold ? 600 : 400} 21px ${UI_FONT}`;
+      ctx.fillStyle = bold ? "#f4f4f5" : "#a1a1a1";
+      ctx.fillText(text, cx, y);
+      cx += ctx.measureText(text).width;
+    }
+  };
+  drawSegments([
+    ["4+ years", true],
+    [" shipping production ", false],
+    ["React Native & Expo", true],
+    [" apps for iOS and Android,", false],
+  ], CONTENT_X, subY1);
+  drawSegments([
+    ["custom native modules, AI workflows & fluid 60fps UI.", false],
+  ], CONTENT_X, subY2);
+
+  // 8. Handwritten "Shipped to real users" pointer aligned cleanly on the right above footer
+  ctx.save();
+  ctx.translate(RIGHT_EDGE - 178, 462);
+  ctx.rotate(-3 * Math.PI / 180);
+  ctx.fillStyle = "rgba(213, 217, 226, 0.78)";
+  ctx.font = '500 25px "Caveat", cursive';
+  ctx.fillText("Shipped to real users", 0, 0);
+
+  ctx.translate(18, 6);
+  ctx.strokeStyle = "rgba(213, 217, 226, 0.65)";
+  ctx.lineWidth = 1.7;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(24, 3);
+  ctx.quadraticCurveTo(28, 25, 5, 29);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(11, 23);
+  ctx.lineTo(4, 29);
+  ctx.lineTo(12, 33);
+  ctx.stroke();
+  ctx.restore();
+
+  // 9. Clean Footer Bar: ONLY the 11 app icons evenly aligned across the content width
+  const FOOTER_H = 92;
+  const FOOTER_Y = H - RAIL_H - FOOTER_H;
+  ctx.fillStyle = "rgba(38, 38, 38, 0.22)";
+  ctx.fillRect(INNER_L, FOOTER_Y, INNER_W, FOOTER_H);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.11)";
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(INNER_L, FOOTER_Y + 0.5);
+  ctx.lineTo(INNER_R, FOOTER_Y + 0.5);
+  ctx.stroke();
+  ctx.restore();
+
+  const ICON_SIZE = 44;
+  const ICON_GAP = (CONTENT_W - appIcons.length * ICON_SIZE) / (appIcons.length - 1);
+  const ICON_Y = FOOTER_Y + (FOOTER_H - ICON_SIZE) / 2;
+  appIcons.forEach((icon, i) => {
+    const ix = Math.round(CONTENT_X + i * (ICON_SIZE + ICON_GAP));
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = "#171717";
+    roundRectPath(ctx, ix, ICON_Y, ICON_SIZE, ICON_SIZE, 10);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    roundRectPath(ctx, ix, ICON_Y, ICON_SIZE, ICON_SIZE, 10);
+    ctx.clip();
+    ctx.drawImage(icon, ix, ICON_Y, ICON_SIZE, ICON_SIZE);
+    ctx.restore();
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+    ctx.lineWidth = 1;
+    roundRectPath(ctx, ix + 0.5, ICON_Y + 0.5, ICON_SIZE - 1, ICON_SIZE - 1, 10);
+    ctx.stroke();
+  });
+
+  // 10. Outer shell vertical borders
+  ctx.restore();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(INNER_L + 0.5, 0);
+  ctx.lineTo(INNER_L + 0.5, H);
+  ctx.moveTo(INNER_R - 0.5, 0);
+  ctx.lineTo(INNER_R - 0.5, H);
+  ctx.stroke();
+
+  const dataUrl = canvas.toDataURL("image/png");
+  const res = await fetch("/save-og", { method: "POST", body: dataUrl });
+  document.getElementById("status").textContent = res.ok ? "SAVED_OK" : "SAVE_FAILED";
+})();
+</script>
+</body>
+</html>
