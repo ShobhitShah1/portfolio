@@ -24,44 +24,20 @@ if (navigator.clipboard?.writeText && copyButton && emailLink) {
     });
 }
 
-const skies = document.querySelectorAll(".orbital-map, .side-sky");
 const pointerMotion = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-
-for (const sky of skies) {
-    sky.addEventListener("pointermove", (event) => {
-        if (!pointerMotion.matches || event.pointerType === "touch") return;
-
-        const bounds = sky.getBoundingClientRect();
-        const x = (event.clientX - bounds.left) / bounds.width;
-        const y = (event.clientY - bounds.top) / bounds.height;
-
-        sky.setAttribute("data-tracking", "");
-        sky.style.setProperty("--pointer-x", x * 100 + "%");
-        sky.style.setProperty("--pointer-y", y * 100 + "%");
-        sky.style.setProperty("--drift-x", (x - 0.5) * 12 + "px");
-        sky.style.setProperty("--drift-y", (y - 0.5) * 6 + "px");
-    });
-
-    sky.addEventListener("pointerleave", () => {
-        sky.removeAttribute("data-tracking");
-        sky.style.removeProperty("--drift-x");
-        sky.style.removeProperty("--drift-y");
-    });
-}
+const shell = document.querySelector(".shell");
 
 if (window.PixelRocket) {
     const {
         OrbitalBannerScene,
-        SolarSystemLeftScene,
-        MoonScene,
-        AmbientLaunchCatchScene,
+        ViewportLaunchScene,
         FooterGlobeScene,
     } = window.PixelRocket;
 
     const reduceMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
-    const catchCanvas = document.querySelector(".sky-catch-canvas");
-    const leftDustCanvas = document.querySelector(".sky-left-dust");
-    const moonCanvas = document.querySelector(".moon-art");
+    const spaceStage = document.querySelector(".space-stage");
+    const leftSky = document.querySelector(".side-sky-left");
+    const rightSky = document.querySelector(".side-sky-right");
     const orbitalCanvas = document.querySelector(".orbital-rocket-canvas");
     const globeCanvas = document.querySelector(".footer-globe-canvas");
     const signalBtn = document.querySelector(".globe-signal-btn");
@@ -69,63 +45,50 @@ if (window.PixelRocket) {
 
     const actors = [];
 
-    const bindCanvasResize = (canvas, scene) => {
-        const sync = () => {
-            const rect = canvas.getBoundingClientRect();
-            if (rect.width < 40 || rect.height < 100) return;
-            const w = Math.max(96, Math.floor(rect.width / 2));
+    if (spaceStage) {
+        const ctx = spaceStage.getContext("2d");
+        const stage = new ViewportLaunchScene(660, 420, { loop: false });
+
+        const syncStage = () => {
+            const rect = spaceStage.getBoundingClientRect();
+            if (rect.width < 860 || rect.height < 200) return;
+            const w = Math.max(240, Math.floor(rect.width / 2));
             const h = Math.max(200, Math.floor(rect.height / 2));
-            if (canvas.width !== w || canvas.height !== h) {
-                canvas.width = w;
-                canvas.height = h;
-                scene.resize(w, h);
+            if (spaceStage.width !== w || spaceStage.height !== h) {
+                spaceStage.width = w;
+                spaceStage.height = h;
+                stage.resize(w, h);
+            }
+            if (shell) {
+                const sb = shell.getBoundingClientRect();
+                stage.setBounds(sb.left / 2, sb.right / 2);
             }
         };
-        sync();
+
+        syncStage();
         if (typeof ResizeObserver === "function") {
-            new ResizeObserver(sync).observe(canvas);
+            new ResizeObserver(syncStage).observe(spaceStage);
         } else {
-            window.addEventListener("resize", sync, { passive: true });
+            window.addEventListener("resize", syncStage, { passive: true });
         }
-    };
 
-    const bindMouseSatellites = (el, scene) => {
-        if (!el || typeof scene.spawnSatellite !== "function") return;
-        el.addEventListener("pointermove", (event) => {
-            if (!pointerMotion.matches || event.pointerType === "touch") return;
-            const b = el.getBoundingClientRect();
-            scene.spawnSatellite((event.clientX - b.left) / b.width, (event.clientY - b.top) / b.height);
-        });
-    };
+        if (leftSky) {
+            leftSky.addEventListener("click", (event) => {
+                if (reduceMotionQuery.matches) return;
+                stage.spawnSatellite(event.clientX / 2, event.clientY / 2);
+            });
+        }
 
-    if (leftDustCanvas) {
-        const dustCtx = leftDustCanvas.getContext("2d");
-        const leftScene = new SolarSystemLeftScene(150, 420);
-        bindCanvasResize(leftDustCanvas, leftScene);
-        bindMouseSatellites(leftDustCanvas.closest(".side-sky"), leftScene);
+        if (rightSky) {
+            rightSky.addEventListener("click", (event) => {
+                if (reduceMotionQuery.matches) return;
+                stage.spawnSatellite(event.clientX / 2, event.clientY / 2);
+            });
+        }
+
         actors.push({
-            update: (dt, rm) => leftScene.update(dt, rm),
-            draw: () => leftScene.draw(dustCtx, true),
-        });
-    }
-
-    if (moonCanvas) {
-        const moon = new MoonScene(moonCanvas);
-        actors.push({
-            update: (dt) => moon.update(dt),
-            draw: (rm) => moon.draw(rm),
-        });
-    }
-
-    if (catchCanvas) {
-        const ctx = catchCanvas.getContext("2d");
-        const scene = new AmbientLaunchCatchScene(150, 420, { towerSide: "right", loop: false });
-        bindCanvasResize(catchCanvas, scene);
-        bindMouseSatellites(catchCanvas.closest(".side-sky"), scene);
-        catchCanvas.addEventListener("click", () => scene.jumpTo(0));
-        actors.push({
-            update: (dt, rm) => scene.update(dt, rm),
-            draw: (rm) => scene.draw(ctx, rm),
+            update: (dt, rm) => stage.update(dt, rm),
+            draw: (rm) => stage.draw(ctx, rm),
         });
     }
 
@@ -137,12 +100,14 @@ if (window.PixelRocket) {
             orbitalWrap.addEventListener("pointermove", (event) => {
                 if (!pointerMotion.matches || event.pointerType === "touch") return;
                 const b = orbitalWrap.getBoundingClientRect();
-                const u = (event.clientX - b.left) / b.width;
-                const v = (event.clientY - b.top) / b.height;
-                scene.setPointer(u);
-                scene.spawnSatellite(u, v);
+                scene.setPointer((event.clientX - b.left) / b.width);
             });
             orbitalWrap.addEventListener("pointerleave", () => scene.clearPointer());
+            orbitalWrap.addEventListener("click", (event) => {
+                if (reduceMotionQuery.matches) return;
+                const b = orbitalWrap.getBoundingClientRect();
+                scene.spawnSatellite((event.clientX - b.left) / b.width, (event.clientY - b.top) / b.height);
+            });
         }
         actors.push({
             update: (dt, rm) => scene.update(dt, rm),
@@ -160,12 +125,14 @@ if (window.PixelRocket) {
             globeWrap.addEventListener("pointermove", (event) => {
                 if (!pointerMotion.matches || event.pointerType === "touch") return;
                 const b = globeWrap.getBoundingClientRect();
-                const u = (event.clientX - b.left) / b.width;
-                const v = (event.clientY - b.top) / b.height;
-                globe.setPointer(u);
-                globe.spawnSatellite(u, v);
+                globe.setPointer((event.clientX - b.left) / b.width);
             });
             globeWrap.addEventListener("pointerleave", () => globe.setPointer(0.5));
+            globeWrap.addEventListener("click", (event) => {
+                if (reduceMotionQuery.matches || event.target.closest(".globe-signal-btn")) return;
+                const b = globeWrap.getBoundingClientRect();
+                globe.spawnSatellite((event.clientX - b.left) / b.width, (event.clientY - b.top) / b.height);
+            });
         }
 
         if (signalBtn && signalLabel) {

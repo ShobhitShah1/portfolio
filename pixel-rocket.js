@@ -360,86 +360,163 @@
     }
 
     function drawPixelSatellite(ctx, cx, cy, wingOpen = 1, time = 0) {
-        const ww = Math.round(lerp(2, 11, wingOpen));
-        const pulse = Math.sin(time * 3.2) > 0.1;
+        const openT = clamp(wingOpen, 0, 1);
+        const ww = Math.round(openT * 18);
+        const dishOpen = clamp(openT * 1.4, 0, 1);
+        const pulse = Math.sin(time * 3.2) > 0.05;
+        const glintPos = ((time * 0.45) % 1.4) - 0.2;
 
-        if (ww >= 2) {
-            px(ctx, cx - 5 - ww, cy - 4, "#6eb8f0", ww, 7);
-            if (ww >= 4) {
-                px(ctx, cx - 4 - ww, cy - 3, "#1b2e4f", ww - 2, 5);
-                for (let gx = 2; gx < ww - 2; gx += 3) {
-                    px(ctx, cx - 4 - ww + gx, cy - 3, "#3c699e", 1, 5);
+        // Solar array wings: completely stowed flush against bus when wingOpen ~ 0, expanding both sides smoothly
+        if (ww <= 1) {
+            px(ctx, cx - 7, cy - 5, "#2b4f82", 1, 10);
+            px(ctx, cx + 6, cy - 5, "#2b4f82", 1, 10);
+        } else {
+            px(ctx, cx - 7 - ww, cy - 1, PAL.armMid, ww + 2, 2);
+            px(ctx, cx + 5, cy - 1, PAL.armMid, ww + 2, 2);
+
+            // Left wing
+            px(ctx, cx - 8 - ww, cy - 6, "#6eb8f0", ww, 12);
+            if (ww >= 6) {
+                px(ctx, cx - 7 - ww, cy - 5, "#152544", ww - 2, 10);
+                for (let gx = 2; gx < ww - 2; gx += 4) {
+                    px(ctx, cx - 7 - ww + gx, cy - 5, "#325b8f", 1, 10);
                 }
-                px(ctx, cx - 4 - ww, cy - 1, "#3c699e", ww - 2, 1);
+                px(ctx, cx - 7 - ww, cy - 2, "#325b8f", ww - 2, 1);
+                px(ctx, cx - 7 - ww, cy + 1, "#325b8f", ww - 2, 1);
+                if (openT > 0.92) {
+                    const glX = Math.round(glintPos * (ww - 4));
+                    if (glX >= 0 && glX < ww - 3) {
+                        px(ctx, cx - 7 - ww + glX, cy - 4, "#9cd4ff", 1, 8);
+                    }
+                }
             }
-            px(ctx, cx + 5, cy - 3, "#6eb8f0", ww, 7);
-            if (ww >= 4) {
-                px(ctx, cx + 6, cy - 2, "#1b2e4f", ww - 2, 5);
-                for (let gx = 2; gx < ww - 2; gx += 3) {
-                    px(ctx, cx + 6 + gx, cy - 2, "#3c699e", 1, 5);
+
+            // Right wing
+            px(ctx, cx + 8, cy - 5, "#6eb8f0", ww, 12);
+            if (ww >= 6) {
+                px(ctx, cx + 9, cy - 4, "#152544", ww - 2, 10);
+                for (let gx = 2; gx < ww - 2; gx += 4) {
+                    px(ctx, cx + 9 + gx, cy - 4, "#325b8f", 1, 10);
                 }
-                px(ctx, cx + 6, cy, "#3c699e", ww - 2, 1);
+                px(ctx, cx + 9, cy - 1, "#325b8f", ww - 2, 1);
+                px(ctx, cx + 9, cy + 2, "#325b8f", ww - 2, 1);
+                if (openT > 0.92) {
+                    const grX = Math.round(glintPos * (ww - 4));
+                    if (grX >= 0 && grX < ww - 3) {
+                        px(ctx, cx + 9 + grX, cy - 3, "#9cd4ff", 1, 8);
+                    }
+                }
             }
         }
 
-        px(ctx, cx - 5, cy - 1, PAL.armMid, 2, 2);
-        px(ctx, cx + 3, cy, PAL.armMid, 2, 2);
+        // Gold MLI foil spacecraft bus with shadow bevel & instrumentation
+        px(ctx, cx - 6, cy - 7, "#171b24", 12, 14);
+        px(ctx, cx - 5, cy - 6, "#b88c52", 10, 12);
+        px(ctx, cx - 5, cy - 6, "#f2dec2", 5, 11);
+        px(ctx, cx - 3, cy - 5, "#e3c59a", 3, 9);
+        px(ctx, cx + 1, cy - 4, "#2c3b57", 3, 5);
+        px(ctx, cx + 2, cy - 3, "#54a2ff", 1, 2); // Star tracker aperture
+        px(ctx, cx + 1, cy + 2, pulse ? "#bfffde" : "#5ea88a", 2, 2); // Telemetry beacon
+        px(ctx, cx - 2, cy + 7, PAL.finMid, 4, 2); // Ion thruster bell
+        px(ctx, cx - 1, cy + 9, pulse ? "#7ec4ff" : "#3a5a96", 2, 1);
 
-        px(ctx, cx - 4, cy - 5, "#b8c4d9", 8, 9);
-        px(ctx, cx - 3, cy - 4, "#6f82a3", 6, 7);
-        px(ctx, cx - 3, cy - 4, "#f2dec2", 3, 7);
-        px(ctx, cx - 2, cy - 3, "#e3c59a", 1, 5);
-        px(ctx, cx + 1, cy - 1, "#32415c", 2, 3);
-        px(ctx, cx + 1, cy, pulse ? "#bfffde" : "#67a88e", 1, 1);
-
-        px(ctx, cx - 1, cy - 7, PAL.hullBright, 2, 2);
-        px(ctx, cx - 3, cy - 8, PAL.hullHi, 5, 1);
-        px(ctx, cx - 4, cy - 9, PAL.hullMid, 2, 1);
-        px(ctx, cx + 2, cy - 9, PAL.hullMid, 2, 1);
-        px(ctx, cx, cy - 10, PAL.hullHi, 1, 2);
+        // Gimbaled high-gain parabolic dish unfolds upward after ejection
+        if (dishOpen < 0.25) {
+            px(ctx, cx - 2, cy - 8, PAL.hullBright, 4, 1);
+        } else {
+            const dw = Math.round(lerp(4, 10, dishOpen));
+            const dh = dishOpen > 0.65 ? 3 : 2;
+            px(ctx, cx - 1, cy - 7 - dh, PAL.hullBright, 2, dh);
+            px(ctx, cx - Math.floor(dw / 2), cy - 9 - dh, PAL.hullHi, dw, 2);
+            if (dishOpen > 0.65) {
+                px(ctx, cx - 6, cy - 13, PAL.hullMid, 3, 1);
+                px(ctx, cx + 3, cy - 13, PAL.hullMid, 3, 1);
+                px(ctx, cx, cy - 15, PAL.hullHi, 1, 3);
+            }
+        }
     }
 
     // =========================================================================
-    // 1. TOP BANNER: BAYER-DITHERED COSMIC HORIZON & ORBITAL PROBE (240x58)
+    // 1. TOP BANNER: BAYER-DITHERED COSMIC HORIZON WAVE (240x58)
     // =========================================================================
     class OrbitalBannerScene {
         constructor(w = 240, h = 58) {
             this.w = w;
             this.h = h;
-            this.stars = createStars(w, h, 26, 505);
+            this.stars = createStars(w, h, 28, 505);
             this.dust = new SpaceDustField(w, h, 22, 606);
             this.miniSats = new MiniSatellitePool(5);
-            this.trail = [];
-            this.time = 0;
-            this.pointerX = -1;
+            this.sparks = [];
+            this.time = Math.random() * 40;
+            this.pointerX = 0.5;
+            this.smoothPointerX = 0.5;
+            this.pointerActive = false;
+            this.pointerStrength = 0;
             this.img = null;
         }
         setPointer(u) {
-            this.pointerX = u;
+            this.pointerX = clamp(u, 0, 1);
+            this.pointerActive = true;
         }
         clearPointer() {
-            this.pointerX = -1;
+            this.pointerActive = false;
         }
         spawnSatellite(u, v) {
             this.miniSats.spawn(u * this.w, v * this.h);
+        }
+        _crestAt(nx, t) {
+            const warpA = Math.sin(nx * 2.9 - t * 0.23) * 1.35 + Math.cos(nx * 1.7 + t * 0.17) * 0.8;
+            const warpB = Math.cos(nx * 3.7 + t * 0.31) * 1.15;
+            const env1 = 0.55 + 0.45 * Math.sin(nx * 2.3 + t * 0.19 + warpB);
+            const env2 = 0.45 + 0.55 * Math.cos(nx * 4.1 - t * 0.29 + warpA);
+
+            const w1 = Math.sin(nx * 5.7 + t * 0.43 + warpA) * 5.6 * env1;
+            const w2 = Math.cos(nx * 11.3 - t * 0.67 + warpB) * 3.4 * env2;
+            const w3 = Math.sin(nx * 18.7 + t * 0.91 - warpA * 0.7) * 1.8 * env1;
+
+            const dx = nx - this.smoothPointerX;
+            const hoverEnv = Math.exp(-dx * dx * 28) * this.pointerStrength;
+            const ripple = Math.sin(dx * 24 - t * 3.4) * hoverEnv * 2.1;
+            const pointerLift = hoverEnv * 7.4 + ripple;
+            const crestY = this.h * 0.56 + w1 + w2 + w3 - pointerLift;
+            return { crestY, hoverEnv, warpA, warpB };
         }
         update(dt, reducedMotion) {
             this.time += dt;
             this.dust.update(dt, reducedMotion);
             this.miniSats.update(dt, reducedMotion);
-            if (reducedMotion) return;
+            const targetStrength = (!reducedMotion && this.pointerActive) ? 1 : 0;
+            const k = 1 - Math.exp(-dt * 9);
+            this.pointerStrength = lerp(this.pointerStrength, targetStrength, k);
+            this.smoothPointerX = lerp(this.smoothPointerX, this.pointerX, 1 - Math.exp(-dt * 12));
 
-            const a = (this.time * 0.24) % 1;
-            const pxPos = lerp(18, this.w - 18, a);
-            const pyPos = this.h * 0.72 - Math.sin(a * Math.PI) * (this.h * 0.44);
-
-            if (Math.random() < dt * 24) {
-                this.trail.push({ x: pxPos, y: pyPos, life: 0, maxLife: 0.7 });
-                if (this.trail.length > 18) this.trail.shift();
-            }
-            for (let i = this.trail.length - 1; i >= 0; i--) {
-                this.trail[i].life += dt;
-                if (this.trail[i].life >= this.trail[i].maxLife) this.trail.splice(i, 1);
+            if (!reducedMotion) {
+                const spawnRate = this.pointerActive ? 14 : 6.5;
+                if (Math.random() < dt * spawnRate && this.sparks.length < 22) {
+                    const nx = (this.pointerActive && Math.random() < 0.55)
+                        ? clamp(this.smoothPointerX + (Math.random() - 0.5) * 0.18, 0.04, 0.96)
+                        : 0.04 + Math.random() * 0.92;
+                    const { crestY } = this._crestAt(nx, this.time);
+                    this.sparks.push({
+                        x: nx * this.w,
+                        y: crestY + (Math.random() - 0.5) * 4,
+                        vx: (Math.random() - 0.5) * 10,
+                        vy: -5 - Math.random() * 11,
+                        life: 0,
+                        maxLife: 0.7 + Math.random() * 1.1,
+                        warm: Math.random() > 0.55,
+                    });
+                }
+                for (let i = this.sparks.length - 1; i >= 0; i--) {
+                    const s = this.sparks[i];
+                    s.life += dt;
+                    if (s.life >= s.maxLife) {
+                        this.sparks.splice(i, 1);
+                        continue;
+                    }
+                    s.x += s.vx * dt;
+                    s.y += s.vy * dt;
+                }
             }
         }
         draw(ctx, reducedMotion) {
@@ -453,15 +530,9 @@
 
             for (let x = 0; x < w; x++) {
                 const nx = x / w;
-                const w1 = Math.sin(nx * 6.4 + t * 0.55) * 5.2 + Math.cos(nx * 13.0 - t * 0.4) * 3.0;
-                const w2 = Math.sin(nx * 10.5 - t * 0.72) * 3.6 + Math.cos(nx * 4.2 + t * 0.3) * 4.2;
-                let pointerLift = 0;
-                if (this.pointerX >= 0) {
-                    const dx = nx - this.pointerX;
-                    pointerLift = Math.exp(-dx * dx * 48) * 5.5;
-                }
-                const crestY = h * 0.56 + w1 + w2 * 0.65 - pointerLift;
-                const warmShift = Math.sin(nx * 4.5 + t * 0.35) * 0.5 + 0.5;
+                const { crestY, hoverEnv, warpA, warpB } = this._crestAt(nx, t);
+                const flareNoise = Math.sin(nx * 6.9 - t * 0.41 + warpA) * 0.5 + Math.cos(nx * 3.1 + t * 0.27 + warpB) * 0.5;
+                const warmShift = clamp(0.45 + flareNoise * 0.45 + hoverEnv * 0.28, 0, 1);
 
                 for (let y = 0; y < h; y++) {
                     const idx = (y * w + x) * 4;
@@ -471,35 +542,38 @@
                     let intensity = dist < 0
                         ? Math.exp(dist * 0.16) * 0.85
                         : Math.max(0, 1 - dist / (h * 0.65)) * bottomFade;
-                    intensity = clamp(intensity + (pointerLift > 0.2 ? pointerLift * 0.04 : 0), 0, 1);
+                    intensity = clamp(intensity + hoverEnv * 0.17 + Math.max(0, flareNoise) * 0.08, 0, 1);
 
-                    let r = 15, g = 16, b = 19;
+                    let r = 0, g = 0, b = 0, a = 0;
                     if (intensity > 0.08) {
                         const level = intensity * 3.85;
                         const step = Math.floor(level) + (level - Math.floor(level) > thresh ? 1 : 0);
 
                         if (step === 1) {
-                            r = 28; g = 42; b = 74;
+                            r = 28; g = 42; b = 74; a = 255;
                         } else if (step === 2) {
                             r = Math.round(lerp(42, 74, warmShift));
                             g = Math.round(lerp(82, 76, warmShift));
                             b = Math.round(lerp(158, 168, warmShift));
+                            a = 255;
                         } else if (step === 3) {
                             r = Math.round(lerp(86, 138, warmShift));
                             g = Math.round(lerp(152, 128, warmShift));
                             b = Math.round(lerp(244, 224, warmShift));
+                            a = 255;
                         } else if (step >= 4) {
                             if (warmShift * intensity > 0.54 + thresh * 0.34) {
                                 r = 236; g = 168; b = 114;
                             } else {
                                 r = 162; g = 208; b = 255;
                             }
+                            a = 255;
                         }
                     }
                     data[idx] = r;
                     data[idx + 1] = g;
                     data[idx + 2] = b;
-                    data[idx + 3] = 255;
+                    data[idx + 3] = a;
                 }
             }
             ctx.putImageData(this.img, 0, 0);
@@ -511,29 +585,14 @@
                 if (st.plus) drawPlusStar(ctx, st.x, st.y, st.color, tw > 0.72);
                 else px(ctx, st.x, st.y, tw > 0.6 ? PAL.starHi : st.color);
             }
+            for (const s of this.sparks) {
+                const lt = s.life / s.maxLife;
+                const col = s.warm
+                    ? (lt < 0.45 ? "#ffd4a3" : "#b87a52")
+                    : (lt < 0.45 ? "#d8ecff" : "#5482c4");
+                px(ctx, s.x, s.y, col);
+            }
             this.dust.draw(ctx, false);
-
-            for (let i = 0; i <= 42; i++) {
-                if (i % 2 !== 0) continue;
-                const it = i / 42;
-                const ax = Math.round(lerp(18, w - 18, it));
-                const ay = Math.round(h * 0.72 - Math.sin(it * Math.PI) * (h * 0.44));
-                px(ctx, ax, ay, "rgba(182, 206, 245, 0.32)");
-            }
-
-            for (const tr of this.trail) {
-                const lt = tr.life / tr.maxLife;
-                px(ctx, tr.x, tr.y, lt < 0.4 ? "#9ad0ff" : "#5672a1");
-            }
-            const a = reducedMotion ? 0.62 : (this.time * 0.24) % 1;
-            const rx = Math.round(lerp(18, w - 18, a));
-            const ry = Math.round(h * 0.72 - Math.sin(a * Math.PI) * (h * 0.44));
-            px(ctx, rx - 3, ry - 1, PAL.hullHi, 5, 2);
-            px(ctx, rx + 2, ry - 1, "#9ad0ff", 2, 1);
-            px(ctx, rx - 4, ry - 2, PAL.finHi, 2, 1);
-            px(ctx, rx - 4, ry + 1, PAL.finHi, 2, 1);
-            if (!reducedMotion) px(ctx, rx - 5, ry - 1, PAL.flameGold, 1, 2);
-
             this.miniSats.draw(ctx);
         }
     }
@@ -598,139 +657,108 @@
         }
     }
 
-    class SolarSystemLeftScene extends SpaceDustField {
-        constructor(w = 150, h = 420) {
-            super(w, h, 36, 707);
-            this.miniSats = new MiniSatellitePool(6);
-        }
-        spawnSatellite(u, v) {
-            this.miniSats.spawn(u * this.w, v * this.h);
-        }
-        update(dt, reducedMotion) {
-            super.update(dt, reducedMotion);
-            this.miniSats.update(dt, reducedMotion);
-        }
-        draw(ctx, clear = true) {
-            super.draw(ctx, clear);
-            this.miniSats.draw(ctx);
-        }
+    // =========================================================================
+    // 2. UNIFIED SPACE STAGE: RIGHT LAUNCH -> LEFT SATELLITE DEPLOY -> CATCH
+    // =========================================================================
+    function smoothstep(edge0, edge1, x) {
+        const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+        return t * t * (3 - 2 * t);
     }
 
-    class MoonScene {
-        constructor(canvas) {
-            this.canvas = canvas;
-            this.ctx = canvas.getContext("2d");
-            this.w = canvas.width;
-            this.h = canvas.height;
-            this.time = 0;
-        }
-        update(dt) {
-            this.time += dt;
-        }
-        draw(reducedMotion) {
-            const ctx = this.ctx;
-            ctx.clearRect(0, 0, this.w, this.h);
-
-            const cx = Math.floor(this.w / 2);
-            const cy = Math.floor(this.h / 2);
-            const r = 18;
-
-            for (let dy = -r; dy <= r; dy++) {
-                for (let dx = -r; dx <= r; dx++) {
-                    const d2 = dx * dx + dy * dy;
-                    if (d2 > r * r) continue;
-                    if (d2 > (r - 1.1) * (r - 1.1) && (dx + dy > 2)) {
-                        px(ctx, cx + dx, cy + dy, "#221c33");
-                        continue;
-                    }
-                    const light = dx * 0.72 + dy * 0.56;
-                    const thresh = (BAYER4[(cy + dy) & 3][(cx + dx) & 3] + 0.5) / 16;
-                    const norm = clamp((light + 16) / 32, 0, 1);
-                    const band = Math.floor(norm * 4.2 + (thresh - 0.5) * 0.35);
-
-                    let col;
-                    if (band <= 0) col = "#eef1f8";
-                    else if (band === 1) col = "#d1d6e6";
-                    else if (band === 2) col = "#9ca3be";
-                    else if (band === 3) col = "#5e6382";
-                    else col = "#31324a";
-
-                    px(ctx, cx + dx, cy + dy, col);
-                }
-            }
-
-            const craters = [
-                { x: -6, y: -5, cr: 3, lit: true },
-                { x: 4, y: -3, cr: 2, lit: false },
-                { x: -2, y: 6, cr: 3, lit: false },
-            ];
-            for (const c of craters) {
-                const ux = cx + c.x;
-                const uy = cy + c.y;
-                pxDisc(ctx, ux, uy, c.cr, c.lit ? "#aeb5cf" : "#4b4f6e");
-                px(ctx, ux - 1, uy - c.cr + 1, c.lit ? "#7d84a3" : "#32354f", c.cr, 1);
-                px(ctx, ux, uy + c.cr - 1, c.lit ? "#eef1f8" : "#787f9e", c.cr, 1);
-            }
-
-            const tw1 = reducedMotion ? 1 : Math.sin(this.time * 2.1);
-            const tw2 = reducedMotion ? 1 : Math.cos(this.time * 1.7);
-            drawPlusStar(ctx, cx - 23, cy - 15, PAL.starLav, tw1 > 0.4);
-            drawPlusStar(ctx, cx + 22, cy + 14, PAL.starMid, tw2 > 0.4);
-            drawPlusStar(ctx, cx + 20, cy - 18, "#889bc2", tw1 > 0.6);
-        }
+    function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     }
 
-    // =========================================================================
-    // 3. RIGHT SKY: ONE-SHOT LAUNCH -> STAGE SEP -> SATELLITE DEPLOY -> CATCH
-    // =========================================================================
-    class AmbientLaunchCatchScene {
-        constructor(w = 150, h = 420, opts = {}) {
+    function easeInOutSine(t) {
+        return 0.5 - 0.5 * Math.cos(Math.PI * t);
+    }
+
+    function bezierPoint(p0, p1, p2, p3, t) {
+        const u = 1 - t;
+        const tt = t * t;
+        const uu = u * u;
+        const uuu = uu * u;
+        const ttt = tt * t;
+        return {
+            x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
+            y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y,
+        };
+    }
+
+    function bezierTangent(p0, p1, p2, p3, t) {
+        const u = 1 - t;
+        return {
+            x: 3 * u * u * (p1.x - p0.x) + 6 * u * t * (p2.x - p1.x) + 3 * t * t * (p3.x - p2.x),
+            y: 3 * u * u * (p1.y - p0.y) + 6 * u * t * (p2.y - p1.y) + 3 * t * t * (p3.y - p2.y),
+        };
+    }
+
+    class ViewportLaunchScene {
+        constructor(w = 660, h = 420, opts = {}) {
             this.w = w;
             this.h = h;
-            this.towerSide = opts.towerSide || "right";
+            this.leftW = Math.round(w * 0.22);
+            this.rightX = Math.round(w * 0.78);
             this.loop = Boolean(opts.loop);
-            this.clouds = new CloudSystem(80);
-            this.dust = new SpaceDustField(w, h, 38, 808);
-            this.miniSats = new MiniSatellitePool(6);
+            this.clouds = new CloudSystem(110);
+            this.dust = new SpaceDustField(w, h, 72, 808);
+            this.miniSats = new MiniSatellitePool(8);
+            this.rocketBuf = document.createElement("canvas");
+            this.rocketBuf.width = 76;
+            this.rocketBuf.height = 140;
+            this.rocketCtx = this.rocketBuf.getContext("2d");
+            this.upperBuf = document.createElement("canvas");
+            this.upperBuf.width = 44;
+            this.upperBuf.height = 76;
+            this.upperCtx = this.upperBuf.getContext("2d");
             this.time = 0;
             this.phaseTime = 0;
-            this.duration = 14.0;
+            this.duration = 14.5;
             this.sparksFired = false;
-            this.sepFired = false;
+            this.deployFired = false;
             this.completed = false;
         }
         resize(w, h) {
-            this.w = Math.max(96, Math.round(w));
+            this.w = Math.max(240, Math.round(w));
             this.h = Math.max(200, Math.round(h));
             this.dust.resize(this.w, this.h);
         }
-        spawnSatellite(u, v) {
-            this.miniSats.spawn(u * this.w, v * this.h);
+        setBounds(leftW, rightX) {
+            this.leftW = Math.max(40, Math.round(leftW));
+            this.rightX = Math.min(this.w - 40, Math.round(rightX));
+        }
+        spawnSatellite(canvasX, canvasY) {
+            this.miniSats.spawn(canvasX, canvasY);
         }
         jumpTo(phaseFraction = 0) {
             this.phaseTime = clamp(phaseFraction, 0, 0.99) * this.duration;
             this.sparksFired = false;
-            this.sepFired = false;
+            this.deployFired = false;
             this.completed = false;
             this.clouds.clear();
         }
         _metrics() {
             const padY = this.h - 4;
-            const towerH = Math.min(132, Math.max(92, Math.round(this.h * 0.31)));
+            const towerH = clamp(Math.round(this.h * 0.31), 90, 130);
             const towerTop = padY - towerH;
             const tw = 16;
-            const isRightTower = this.towerSide === "right";
-            const catchX = isRightTower
-                ? clamp(Math.round(this.w * 0.56), 24, this.w - 48)
-                : clamp(Math.round(this.w * 0.58), 46, this.w - 22);
-            const towerX = isRightTower ? catchX + 22 : catchX - 38;
-            const armY = padY - Math.round(towerH * 0.62);
-            const catchBottomY = armY + 53;
+            const rightSpan = Math.max(80, this.w - this.rightX);
+            const catchX = this.rightX + clamp(Math.round(rightSpan * 0.52), 24, rightSpan - 46);
+            const towerX = catchX + 22;
+            const armY = padY - Math.round(towerH * 0.66);
+            const catchBottomY = armY + 48; // topY + 6 pins align cleanly at armY
             const padBottomY = padY - 11;
-            const sepY = Math.max(104, Math.round(this.h * 0.35));
-            const satX = isRightTower ? clamp(Math.round(this.w * 0.34), 24, catchX - 18) : clamp(Math.round(this.w * 0.72), catchX + 18, this.w - 24);
-            const satY = Math.max(46, Math.round(this.h * 0.16));
-            return { padY, towerTop, towerH, tw, towerX, catchX, armY, catchBottomY, padBottomY, sepY, satX, satY, isRightTower };
+
+            const satX = clamp(Math.round(this.leftW * 0.46), 32, Math.max(32, this.leftW - 34));
+            const satY = clamp(Math.round(this.h * 0.20), 40, Math.max(46, Math.round(this.h * 0.25)));
+            const deployX = clamp(satX + 30, 44, Math.max(44, this.leftW - 12));
+            const deployY = satY + 46;
+            const arcY = clamp(Math.min(satY - 12, 34), 24, 40);
+
+            return {
+                padY, towerTop, towerH, tw, towerX, catchX, armY, catchBottomY, padBottomY,
+                satX, satY, deployX, deployY, arcY,
+            };
         }
         _drawUpperStack(ctx, cx, bottomY, opts = {}) {
             const { fairing = true, throttle = 0, tilt = 0 } = opts;
@@ -778,6 +806,200 @@
                 drawPlume(ctx, cx, curY + 2, { throttle, vacuum: true, width: 5, maxLen: 26, time: this.time, tilt });
             }
         }
+        _pose(p, reducedMotion) {
+            const m = this._metrics();
+            const pivotOffset = 34;
+
+            if (reducedMotion) {
+                return {
+                    pivotX: m.catchX,
+                    pivotY: m.catchBottomY - pivotOffset,
+                    angle: 0,
+                    throttle: 0,
+                    finsOpen: 1,
+                    armOpen: 0,
+                    carriageOffset: 0,
+                    caught: true,
+                    hasUpper: false,
+                    fairing: false,
+                    showFreeUpper: false,
+                    upperX: m.satX,
+                    upperY: m.satY,
+                    upperAngle: 0,
+                    upperThrottle: 0,
+                    upperFairing: false,
+                    showFairings: false,
+                    fairingT: 0,
+                    fairingX: m.satX,
+                    fairingY: m.satY,
+                    fairingAngle: 0,
+                    showSatellite: true,
+                    satX: m.satX,
+                    satY: m.satY,
+                    satWing: 1,
+                };
+            }
+
+            let pivotX = m.catchX;
+            let pivotY = m.catchBottomY - pivotOffset;
+            let angle = 0;
+            let throttle = 0;
+            let finsOpen = 0;
+            let armOpen = 1;
+            let carriageOffset = 0;
+            let caught = false;
+            let hasUpper = true;
+            let fairing = true;
+            let showFreeUpper = false;
+            let upperX = m.deployX;
+            let upperY = m.deployY - 20;
+            let upperAngle = 0;
+            let upperThrottle = 0;
+            let upperFairing = true;
+            let showFairings = false;
+            let fairingT = 0;
+            let fairingX = m.satX;
+            let fairingY = m.satY;
+            let fairingAngle = 0;
+            let showSatellite = false;
+            let satX = m.satX;
+            let satY = m.satY;
+            let satWing = 0;
+
+            if (p < 0.08) {
+                const t = p / 0.08;
+                pivotX = m.catchX;
+                pivotY = m.padBottomY - pivotOffset;
+                throttle = t < 0.22 ? 0.28 : 1.0;
+            } else if (p < 0.89) {
+                // Continuous non-stopping orbital ascent -> exact-coordinate upper-stage sep -> continuous boost-back catch
+                const tAir = (p - 0.08) / 0.81;
+                const f = easeInOutSine(tAir);
+                const splitF = 0.36;
+                const sepStartP = 0.08 + 0.81 * (Math.acos(1 - 2 * splitF) / Math.PI); // Exact p when f === splitF
+
+                const p0 = { x: m.catchX, y: m.padBottomY - pivotOffset };
+                const p1 = { x: m.catchX - 14, y: Math.max(m.arcY + 8, 44) };
+                const p2 = { x: m.deployX + 26, y: m.satY + 18 };
+                const p3 = { x: m.deployX, y: m.deployY - pivotOffset };
+
+                const q0 = p3;
+                const q1 = {
+                    x: Math.max(18, p3.x + ((1 - splitF) / splitF) * (p3.x - p2.x)),
+                    y: Math.max(20, p3.y + ((1 - splitF) / splitF) * (p3.y - p2.y)),
+                };
+                const q2 = { x: m.catchX, y: Math.max(m.arcY + 8, 44) };
+                const q3 = { x: m.catchX, y: m.catchBottomY - pivotOffset };
+
+                const sepTan = bezierTangent(p0, p1, p2, p3, 1);
+                const sepAngle = clamp(Math.atan2(sepTan.x, -sepTan.y), -1.6, 0);
+
+                if (f < splitF) {
+                    const u = f / splitF;
+                    const pos = bezierPoint(p0, p1, p2, p3, u);
+                    const tan = bezierTangent(p0, p1, p2, p3, u);
+                    const rawLeftAngle = Math.atan2(tan.x, -tan.y);
+                    const rampUp = smoothstep(0.02, 0.16, tAir);
+                    pivotX = pos.x;
+                    pivotY = pos.y;
+                    angle = clamp(rawLeftAngle, -1.6, 0) * rampUp;
+                    throttle = lerp(1.0, 0.42, smoothstep(0.24, splitF, f));
+                } else {
+                    const u = (f - splitF) / (1 - splitF);
+                    const pos = bezierPoint(q0, q1, q2, q3, u);
+                    const tan = bezierTangent(q0, q1, q2, q3, u);
+                    const rawRightAngle = Math.atan2(Math.max(0, tan.x), Math.max(4, -tan.y * 0.5 + 8));
+                    const flipBlend = smoothstep(splitF, splitF + 0.18, f);
+                    const alignPad = 1 - smoothstep(0.72, 0.90, f);
+                    pivotX = pos.x;
+                    pivotY = pos.y;
+                    angle = lerp(sepAngle, clamp(rawRightAngle, 0, 1.08), flipBlend) * alignPad;
+                    finsOpen = easeOut(clamp((f - splitF) / 0.14, 0, 1));
+                    hasUpper = false;
+                    fairing = false;
+                    throttle = u < 0.42
+                        ? lerp(0.55, 0.25, u / 0.42)
+                        : u < 0.85
+                            ? lerp(0.25, 0.88, (u - 0.42) / 0.43)
+                            : lerp(0.88, 0.22, (u - 0.85) / 0.15);
+                    armOpen = u < 0.88 ? 1 : lerp(1, 0, easeOut((u - 0.88) / 0.12));
+
+                    // Exact separated top stage starts directly from booster nose at splitF, deploys folded satellite cleanly left, then exits right-and-up off screen without overlapping satellite
+                    const sepT = clamp((p - sepStartP) / 0.45, 0, 1);
+                    const uStartX = p3.x + Math.sin(sepAngle) * 21;
+                    const uStartY = p3.y - Math.cos(sepAngle) * 21;
+                    const uRelX = Math.max(m.satX + 22, uStartX + 4);
+                    const uRelY = Math.max(36, m.satY + 22);
+                    const relPhase = 0.34;
+
+                    if (sepT <= relPhase) {
+                        const moveIn = easeOut(sepT / relPhase);
+                        upperX = lerp(uStartX, uRelX, moveIn);
+                        upperY = lerp(uStartY, uRelY, moveIn);
+                        upperAngle = lerp(sepAngle, 0.18, smoothstep(0.0, relPhase, sepT));
+                        upperThrottle = sepT > 0.04 ? 0.55 : 0;
+                    } else {
+                        const exitT = (sepT - relPhase) / (1 - relPhase);
+                        const accel = Math.pow(exitT, 1.55);
+                        const u0 = { x: uRelX, y: uRelY };
+                        const u1 = { x: uRelX + 56, y: Math.max(12, uRelY - 52) };
+                        const u2 = { x: Math.max(uRelX + 190, this.w * 0.52), y: -14 };
+                        const u3 = { x: Math.max(uRelX + 340, this.w * 0.80), y: -76 };
+                        const uPos = bezierPoint(u0, u1, u2, u3, accel);
+                        const uTan = bezierTangent(u0, u1, u2, u3, accel);
+                        upperX = uPos.x;
+                        upperY = uPos.y;
+                        upperAngle = lerp(0.18, clamp(Math.atan2(uTan.x, -uTan.y), 0.18, 1.15), smoothstep(0.0, 0.32, exitT));
+                        upperThrottle = 0.95;
+                    }
+
+                    showFreeUpper = sepT < 0.99 && upperY > -68;
+                    upperFairing = sepT < 0.14;
+
+                    const bayX = upperX + Math.sin(upperAngle) * 24;
+                    const bayY = upperY - Math.cos(upperAngle) * 24;
+                    fairingX = bayX;
+                    fairingY = bayY;
+                    fairingAngle = upperAngle;
+
+                    if (sepT >= 0.12 && sepT < 0.36) {
+                        showFairings = true;
+                        fairingT = (sepT - 0.12) / 0.24;
+                    }
+                    if (sepT >= 0.10) {
+                        const emerge = easeOut(clamp((sepT - 0.10) / (relPhase - 0.10), 0, 1));
+                        const wingReveal = smoothstep(relPhase + 0.04, 0.78, sepT);
+                        showSatellite = true;
+                        satX = lerp(bayX, m.satX, emerge) + Math.sin(this.time * 0.85) * 1.2 * wingReveal;
+                        satY = lerp(bayY, m.satY, emerge) + Math.cos(this.time * 1.05) * 1.0 * wingReveal;
+                        satWing = wingReveal;
+                    }
+                }
+            } else {
+                const t = clamp((p - 0.89) / 0.11, 0, 1);
+                caught = true;
+                finsOpen = 1;
+                hasUpper = false;
+                fairing = false;
+                armOpen = 0;
+                const spring = Math.sin(t * 16) * Math.exp(-t * 8.5) * 2.5;
+                carriageOffset = this.completed ? 0 : Math.round(spring);
+                pivotX = m.catchX;
+                pivotY = m.catchBottomY + carriageOffset - pivotOffset;
+                throttle = t < 0.08 ? lerp(0.2, 0, t / 0.08) : 0;
+
+                showSatellite = true;
+                satX = m.satX + Math.sin(this.time * 0.85) * 1.2;
+                satY = m.satY + Math.cos(this.time * 1.05) * 1.0;
+                satWing = 1;
+            }
+
+            return {
+                pivotX, pivotY, angle, throttle, finsOpen, armOpen, carriageOffset,
+                caught, hasUpper, fairing, showFreeUpper, upperX, upperY, upperAngle, upperThrottle, upperFairing,
+                showFairings, fairingT, fairingX, fairingY, fairingAngle, showSatellite, satX, satY, satWing,
+            };
+        }
         update(dt, reducedMotion) {
             this.time += dt;
             this.dust.update(dt, reducedMotion);
@@ -794,7 +1016,7 @@
                 if (this.loop) {
                     this.phaseTime %= this.duration;
                     this.sparksFired = false;
-                    this.sepFired = false;
+                    this.deployFired = false;
                 } else {
                     this.phaseTime = this.duration;
                     this.completed = true;
@@ -803,13 +1025,15 @@
             const p = this.phaseTime / this.duration;
             if (this.loop && p < prevP) {
                 this.sparksFired = false;
-                this.sepFired = false;
+                this.deployFired = false;
             }
 
             const m = this._metrics();
+            const pose = this._pose(p, false);
+            const bottomY = pose.pivotY + 34;
 
-            if (p < 0.1) {
-                const t = p / 0.1;
+            if (p < 0.08) {
+                const t = p / 0.08;
                 if (t > 0.18 && Math.random() < dt * 24) {
                     const dir = Math.random() > 0.45 ? 1 : -1;
                     this.clouds.spawn({
@@ -823,73 +1047,44 @@
                         kind: "cloud",
                     });
                 }
-            } else if (p < 0.28) {
-                const t = (p - 0.1) / 0.18;
-                const by = lerp(m.padBottomY, m.sepY, easeOut(t));
-                if (by > m.padY - 85 && Math.random() < dt * 22) {
-                    const dir = Math.random() > 0.5 ? 1 : -1;
-                    this.clouds.spawn({
-                        x: m.catchX + (Math.random() - 0.5) * 10,
-                        y: m.padY - 2,
-                        vx: dir * (22 + Math.random() * 24),
-                        vy: -4 - Math.random() * 9,
-                        r0: 2.5,
-                        r1: 6.5,
-                        maxLife: 1.0,
-                        kind: "cloud",
-                    });
-                } else if (by <= m.padY - 85 && Math.random() < dt * 11) {
-                    this.clouds.spawn({
-                        x: m.catchX + (Math.random() - 0.5) * 3,
-                        y: by + 18,
-                        vx: (Math.random() - 0.5) * 6,
-                        vy: 8,
-                        r0: 1.5,
-                        r1: 3.5,
-                        maxLife: 0.7,
-                        kind: "cloud",
-                    });
-                }
-            } else if (p < 0.42) {
-                if (!this.sepFired) {
-                    this.sepFired = true;
+            } else if (p < 0.89) {
+                const tAir = (p - 0.08) / 0.81;
+                if (tAir > 0.30 && !this.deployFired) {
+                    this.deployFired = true;
                     for (let i = 0; i < 10; i++) {
                         this.clouds.spawn({
-                            x: m.catchX + (Math.random() - 0.5) * 8,
-                            y: m.sepY - 56,
-                            vx: (Math.random() - 0.5) * 34,
-                            vy: (Math.random() - 0.5) * 20,
-                            maxLife: 0.48,
+                            x: pose.pivotX + (Math.random() - 0.5) * 8,
+                            y: pose.pivotY - 28,
+                            vx: (Math.random() - 0.5) * 32,
+                            vy: (Math.random() - 0.5) * 18,
+                            maxLife: 0.52,
                             kind: "rcs",
                         });
                     }
                 }
-            } else if (p < 0.8) {
-                const t = (p - 0.42) / 0.38;
-                const lateral = Math.sin(Math.pow(t, 0.75) * Math.PI) * (m.isRightTower ? -18 : 18);
-                const bx = m.catchX + lateral;
-                const by = lerp(m.sepY + 6, m.catchBottomY, 1 - Math.pow(1 - t, 3.1));
-                if (t < 0.65 && Math.random() < dt * 10) {
-                    const rcsDir = t < 0.32 ? (m.isRightTower ? -1 : 1) : (m.isRightTower ? 1 : -1);
+                if ((bottomY > m.padY - 88 && (tAir < 0.25 || tAir > 0.72)) && Math.random() < dt * 20) {
+                    const dir = Math.random() > 0.5 ? 1 : -1;
                     this.clouds.spawn({
-                        x: bx + rcsDir * 6,
-                        y: by - 48,
-                        vx: rcsDir * (16 + Math.random() * 10),
-                        vy: -2 + Math.random() * 4,
-                        maxLife: 0.4,
-                        kind: "rcs",
-                    });
-                }
-                if (t > 0.58 && t < 0.96 && Math.random() < dt * 18) {
-                    const dir = Math.random() > 0.45 ? 1 : -1;
-                    this.clouds.spawn({
-                        x: m.catchX + (Math.random() - 0.5) * 8,
+                        x: m.catchX + (Math.random() - 0.5) * 10,
                         y: m.padY - 2,
-                        vx: dir * (16 + Math.random() * 22),
-                        vy: -4 - Math.random() * 7,
-                        r0: 2,
-                        r1: 5.5,
-                        maxLife: 0.9,
+                        vx: dir * (20 + Math.random() * 24),
+                        vy: -4 - Math.random() * 8,
+                        r0: 2.2,
+                        r1: 6.0,
+                        maxLife: 0.95,
+                        kind: "cloud",
+                    });
+                } else if (Math.random() < dt * 15) {
+                    const nozX = pose.pivotX - Math.sin(pose.angle) * 35;
+                    const nozY = pose.pivotY + Math.cos(pose.angle) * 35;
+                    this.clouds.spawn({
+                        x: nozX + (Math.random() - 0.5) * 3,
+                        y: nozY + (Math.random() - 0.5) * 3,
+                        vx: -Math.sin(pose.angle) * 13 + (Math.random() - 0.5) * 4,
+                        vy: Math.cos(pose.angle) * 13 + (Math.random() - 0.5) * 4,
+                        r0: 1.3,
+                        r1: 3.2,
+                        maxLife: 0.68,
                         kind: "cloud",
                     });
                 }
@@ -908,18 +1103,6 @@
                         });
                     }
                 }
-                if (p < 0.92 && Math.random() < dt * 4) {
-                    this.clouds.spawn({
-                        x: m.catchX + (Math.random() - 0.5) * 5,
-                        y: m.armY + 4,
-                        vx: (m.isRightTower ? -5 : 5) + (Math.random() - 0.5) * 5,
-                        vy: -6 - Math.random() * 4,
-                        r0: 1.5,
-                        r1: 3,
-                        maxLife: 0.9,
-                        kind: "cloud",
-                    });
-                }
             }
 
             this.clouds.update(dt);
@@ -929,122 +1112,45 @@
             this.dust.draw(ctx, false);
 
             const m = this._metrics();
-            const p = reducedMotion ? 0.88 : this.phaseTime / this.duration;
+            const p = reducedMotion ? 1.0 : this.phaseTime / this.duration;
+            const pose = this._pose(p, reducedMotion);
 
-            let bx = m.catchX;
-            let by = m.catchBottomY;
-            let tilt = 0;
-            let throttle = 0;
-            let finsOpen = 1;
-            let armOpen = 0;
-            let carriageOffset = 0;
-            let caught = false;
-
-            let showAttachedUpper = false;
-            let showFreeUpper = false;
-            let upperX = m.catchX;
-            let upperY = m.sepY - 58;
-            let upperTilt = 0;
-            let upperThrottle = 0;
-            let upperFairing = true;
-            let showFairings = false;
-            let fairingT = 0;
-            let fairingOriginX = m.catchX;
-            let fairingOriginY = m.sepY - 70;
-
-            let showSatellite = false;
-            let satX = m.satX;
-            let satY = m.satY;
-            let satWing = 1;
-
-            if (p < 0.1) {
-                const t = p / 0.1;
-                by = m.padBottomY;
-                finsOpen = 0;
-                armOpen = 1;
-                throttle = t < 0.2 ? 0.25 : 1.0;
-                showAttachedUpper = true;
-            } else if (p < 0.28) {
-                const t = (p - 0.1) / 0.18;
-                by = lerp(m.padBottomY, m.sepY, easeOut(t));
-                finsOpen = 0;
-                armOpen = 1;
-                throttle = 1.0;
-                showAttachedUpper = true;
-            } else if (p < 0.42) {
-                const t = (p - 0.28) / 0.14;
-                by = lerp(m.sepY, m.sepY + 6, easeOut(t));
-                finsOpen = easeOut(clamp(t * 1.4, 0, 1));
-                armOpen = 1;
-                showFreeUpper = t < 0.85;
-                upperX = lerp(m.catchX, m.satX + 6, easeOut(t));
-                upperY = lerp(m.sepY - 58, m.satY + 18, easeOut(t));
-                upperTilt = lerp(0, m.isRightTower ? -1.4 : 1.4, easeOut(t));
-                upperThrottle = t > 0.12 && t < 0.72 ? 0.9 : 0;
-                upperFairing = t < 0.48;
-
-                if (t >= 0.48 && t < 0.92) {
-                    showFairings = true;
-                    fairingT = (t - 0.48) / 0.44;
-                    fairingOriginX = upperX;
-                    fairingOriginY = upperY - 20;
-                }
-                if (t >= 0.5) {
-                    const st = (t - 0.5) / 0.5;
-                    showSatellite = true;
-                    satX = lerp(upperX, m.satX, easeOut(st));
-                    satY = lerp(upperY - 18, m.satY, easeOut(st));
-                    satWing = easeOut(clamp(st * 1.3, 0, 1));
-                }
-            } else if (p < 0.8) {
-                const t = (p - 0.42) / 0.38;
-                const arcPhase = Math.sin(Math.pow(t, 0.75) * Math.PI);
-                bx = m.catchX + arcPhase * (m.isRightTower ? -18 : 18);
-                by = lerp(m.sepY + 6, m.catchBottomY, 1 - Math.pow(1 - t, 3.1));
-                tilt = arcPhase * (m.isRightTower ? 0.95 : -0.95);
-                throttle = t < 0.35
-                    ? lerp(0.18, 0.52, t / 0.35)
-                    : t < 0.82
-                        ? lerp(0.52, 0.9, (t - 0.35) / 0.47)
-                        : lerp(0.9, 0.22, (t - 0.82) / 0.18);
-                armOpen = t < 0.84 ? 1 : lerp(1, 0.5, (t - 0.84) / 0.16);
-
-                showSatellite = true;
-                satX = m.satX + Math.sin(this.time * 0.85) * 2.5;
-                satY = m.satY + Math.cos(this.time * 1.05) * 2.5;
-            } else {
-                const t = clamp((p - 0.8) / 0.2, 0, 1);
-                caught = true;
-                armOpen = Math.max(0, lerp(0.5, 0, easeOut(clamp(t * 4.5, 0, 1))));
-                const spring = Math.sin(t * 18) * Math.exp(-t * 8.5) * 3.5;
-                carriageOffset = this.completed ? 0 : Math.round(spring + (t < 0.18 ? Math.sin((t / 0.18) * Math.PI) * 1.5 : 0));
-                by = m.catchBottomY + carriageOffset;
-                throttle = t < 0.08 ? lerp(0.22, 0, t / 0.08) : 0;
-
-                showSatellite = true;
-                satX = m.satX + Math.sin(this.time * 0.85) * 2.5;
-                satY = m.satY + Math.cos(this.time * 1.05) * 2.5;
+            if (pose.showSatellite) {
+                drawPixelSatellite(ctx, Math.round(pose.satX), Math.round(pose.satY), pose.satWing, this.time);
             }
 
-            if (showSatellite) drawPixelSatellite(ctx, Math.round(satX), Math.round(satY), satWing, this.time);
-
-            if (showFairings) {
-                const fxL = Math.round(fairingOriginX - 5 - easeOut(fairingT) * 16);
-                const fxR = Math.round(fairingOriginX + 3 + easeOut(fairingT) * 16);
-                const fy = Math.round(fairingOriginY + fairingT * 14);
-                px(ctx, fxL, fy, PAL.hullBright, 3, 9);
-                px(ctx, fxR, fy, PAL.hullMid, 3, 9);
+            if (pose.showFairings) {
+                const fxSpread = easeOut(pose.fairingT) * 11;
+                const fyDrift = pose.fairingT * 7;
+                ctx.save();
+                ctx.translate(Math.round(pose.fairingX), Math.round(pose.fairingY));
+                ctx.rotate(pose.fairingAngle);
+                px(ctx, -6 - fxSpread, -4 + fyDrift, PAL.hullBright, 3, 9);
+                px(ctx, 3 + fxSpread, -4 + fyDrift, PAL.hullMid, 3, 9);
+                ctx.restore();
             }
 
-            if (showFreeUpper) {
-                this._drawUpperStack(ctx, upperX, upperY, { fairing: upperFairing, throttle: upperThrottle, tilt: upperTilt });
+            if (pose.showFreeUpper) {
+                const uctx = this.upperCtx;
+                uctx.clearRect(0, 0, this.upperBuf.width, this.upperBuf.height);
+                this._drawUpperStack(uctx, 22, 42, {
+                    fairing: pose.upperFairing,
+                    throttle: pose.upperThrottle,
+                    tilt: 0,
+                });
+                ctx.save();
+                ctx.translate(Math.round(pose.upperX), Math.round(pose.upperY));
+                ctx.rotate(pose.upperAngle);
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(this.upperBuf, -22, -42);
+                ctx.restore();
             }
 
-            const baseLeft = m.isRightTower ? m.catchX - 18 : m.towerX - 4;
-            px(ctx, baseLeft, m.padY, m.tw + 44, 2, PAL.padConcrete);
-            px(ctx, baseLeft + 3, m.padY - 1, m.tw + 38, 1, PAL.padDeck);
+            px(ctx, m.catchX - 18, m.padY, m.tw + 44, 2, PAL.padConcrete);
+            px(ctx, m.catchX - 15, m.padY - 1, m.tw + 38, 1, PAL.padDeck);
 
-            if (throttle > 0.2 && by > m.padY - 90) {
+            const bottomY = pose.pivotY + 34;
+            if (pose.throttle > 0.2 && Math.abs(pose.pivotX - m.catchX) < 28 && bottomY > m.padY - 90) {
                 px(ctx, m.catchX - 14, m.padY - 1, PAL.flameAmber, 28, 1);
                 px(ctx, m.catchX - 7, m.padY - 2, PAL.flameGold, 14, 1);
             }
@@ -1066,49 +1172,76 @@
             }
             px(ctx, m.towerX - 1, m.towerTop - 2, PAL.towerLight, m.tw + 2, 2);
             px(ctx, m.towerX + 7, m.towerTop - 10, PAL.towerHi, 2, 8);
-            const beaconCol = caught ? PAL.ok : Math.sin(this.time * 4) > 0 ? PAL.red : PAL.towerDark;
+            const beaconCol = pose.caught ? PAL.ok : Math.sin(this.time * 4) > 0 ? PAL.red : PAL.towerDark;
             px(ctx, m.towerX + 7, m.towerTop - 12, beaconCol, 2, 2);
 
-            const armY = m.armY + carriageOffset;
-            const carriageX = m.isRightTower ? m.towerX - 4 : m.towerX + m.tw - 1;
+            const armY = m.armY + pose.carriageOffset;
+            const carriageX = m.towerX - 4;
             px(ctx, carriageX, armY - 4, PAL.towerHi, 5, 10);
 
-            const spread = Math.round(armOpen * 10);
-            const armStartX = m.isRightTower ? m.towerX - 3 : m.towerX + m.tw + 3;
-            const armEndX = m.isRightTower ? m.catchX - 10 : m.catchX + 10;
+            const spread = Math.round(pose.armOpen * 10);
+            const armStartX = m.towerX - 3;
+            const armEndX = m.catchX - 10;
             const steps = Math.abs(armEndX - armStartX);
-            const dir = m.isRightTower ? -1 : 1;
 
             const farTipY = armY - 4 - Math.round(spread * 0.72);
             for (let s = 0; s <= steps; s++) {
                 const t = s / steps;
-                const ax = armStartX + dir * s;
+                const ax = armStartX - s;
                 const ay = Math.round(lerp(armY - 1, farTipY, t));
                 px(ctx, ax, ay, PAL.armDark, 1, 2);
             }
 
-            drawSuperHeavy(ctx, bx, by, {
-                height: 54,
-                width: 10,
-                finsOpen,
-                hasPins: true,
-                throttle,
-                tilt,
-                time: this.time,
-                plumeFloorY: m.padY,
-            });
-            if (showAttachedUpper) this._drawUpperStack(ctx, bx, by - 55, { fairing: true, throttle: 0, tilt });
+            if (Math.abs(pose.angle) <= 0.015) {
+                const bx = Math.round(pose.pivotX);
+                const by = Math.round(pose.pivotY + 34);
+                drawSuperHeavy(ctx, bx, by, {
+                    height: 54,
+                    width: 10,
+                    finsOpen: pose.finsOpen,
+                    hasPins: true,
+                    throttle: pose.throttle,
+                    tilt: 0,
+                    time: this.time,
+                    plumeFloorY: Math.abs(bx - m.catchX) < 32 ? m.padY : Infinity,
+                });
+                if (pose.hasUpper) {
+                    this._drawUpperStack(ctx, bx, by - 55, { fairing: pose.fairing, throttle: 0, tilt: 0 });
+                }
+            } else {
+                const rctx = this.rocketCtx;
+                rctx.clearRect(0, 0, this.rocketBuf.width, this.rocketBuf.height);
+                drawSuperHeavy(rctx, 38, 100, {
+                    height: 54,
+                    width: 10,
+                    finsOpen: pose.finsOpen,
+                    hasPins: true,
+                    throttle: pose.throttle,
+                    tilt: 0,
+                    time: this.time,
+                    plumeFloorY: Infinity,
+                });
+                if (pose.hasUpper) {
+                    this._drawUpperStack(rctx, 38, 45, { fairing: pose.fairing, throttle: 0, tilt: 0 });
+                }
+                ctx.save();
+                ctx.translate(Math.round(pose.pivotX), Math.round(pose.pivotY));
+                ctx.rotate(pose.angle);
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(this.rocketBuf, -38, -66);
+                ctx.restore();
+            }
 
             const nearTipY = armY + 2 + Math.round(spread * 0.72);
             for (let s = 0; s <= steps; s++) {
                 const t = s / steps;
-                const ax = armStartX + dir * s;
+                const ax = armStartX - s;
                 const ay = Math.round(lerp(armY + 2, nearTipY, t));
                 px(ctx, ax, ay, PAL.armMid, 1, 2);
                 if (s > 12 && s < steps - 4) px(ctx, ax, ay, PAL.armHi, 1, 1);
             }
 
-            if (caught) {
+            if (pose.caught) {
                 px(ctx, m.catchX - 7, armY, PAL.ok, 2, 2);
                 px(ctx, m.catchX + 5, armY, PAL.ok, 2, 2);
             }
@@ -1175,7 +1308,7 @@
                     const r2 = R * R;
                     const thresh = (BAYER4[y & 3][x & 3] + 0.5) / 16;
 
-                    let r = 15, g = 16, b = 19;
+                    let r = 0, g = 0, b = 0, a = 0;
 
                     if (d2 <= r2) {
                         const nz = Math.sqrt(Math.max(0, r2 - d2)) / R;
@@ -1198,6 +1331,7 @@
                         const step = Math.floor(level) + (level - Math.floor(level) > thresh ? 1 : 0);
 
                         if (step > 0) {
+                            a = 255;
                             if (isLand) {
                                 if (step === 1) { r = 46; g = 82; b = 136; }
                                 else if (step === 2) { r = 92; g = 148; b = 214; }
@@ -1209,19 +1343,21 @@
                                 else if (step === 3) { r = 56; g = 116; b = 206; }
                                 else { r = 112; g = 176; b = 248; }
                             }
+                        } else {
+                            r = 10; g = 10; b = 10; a = 255;
                         }
                     } else if (d2 <= (R + 4) * (R + 4)) {
                         const d = Math.sqrt(d2) - R;
                         const halo = clamp((1 - d / 4) * 0.42 * bottomFade, 0, 1);
                         if (halo > thresh) {
-                            r = 46; g = 88; b = 158;
+                            r = 46; g = 88; b = 158; a = 255;
                         }
                     }
 
                     data[idx] = r;
                     data[idx + 1] = g;
                     data[idx + 2] = b;
-                    data[idx + 3] = 255;
+                    data[idx + 3] = a;
                 }
             }
             ctx.putImageData(this.img, 0, 0);
@@ -1259,9 +1395,7 @@
 
     window.PixelRocket = {
         OrbitalBannerScene,
-        SolarSystemLeftScene,
-        MoonScene,
-        AmbientLaunchCatchScene,
+        ViewportLaunchScene,
         FooterGlobeScene,
     };
 })();
