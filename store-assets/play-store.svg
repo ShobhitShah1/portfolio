@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="gp-clip">
+      <path d="M48 60 Q48 22 81.3 40.3 L437.2 235.8 Q474 256 437.2 276.2 L81.3 471.7 Q48 490 48 452 Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#gp-clip)">
+    <path fill="#34A853" d="M40 16 L360 184 L282 264 L40 22 Z"/>
+    <path fill="#EA4335" d="M40 496 L360 328 L282 248 L40 490 Z"/>
+    <path fill="#4285F4" d="M40 16 L48 22 L284 256 L48 490 L40 496 Z"/>
+    <path fill="#FBBC04" d="M280 256 L350.1 187.9 L482 256 L350.1 324.1 Z"/>
+  </g>
+</svg>

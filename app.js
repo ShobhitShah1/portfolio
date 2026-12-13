@@ -100,7 +100,7 @@ if (window.PixelRocket) {
             orbitalWrap.addEventListener("pointermove", (event) => {
                 if (!pointerMotion.matches || event.pointerType === "touch") return;
                 const b = orbitalWrap.getBoundingClientRect();
-                scene.setPointer((event.clientX - b.left) / b.width);
+                scene.setPointer((event.clientX - b.left) / b.width, (event.clientY - b.top) / b.height);
             });
             orbitalWrap.addEventListener("pointerleave", () => scene.clearPointer());
             orbitalWrap.addEventListener("click", (event) => {

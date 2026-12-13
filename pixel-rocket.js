@@ -437,32 +437,138 @@
     }
 
     // =========================================================================
-    // 1. TOP BANNER: BAYER-DITHERED COSMIC HORIZON WAVE (240x58)
+    // 1. TOP BANNER: CINEMATIC PIXEL ROCKET SHOW & SHAPE ANIMATION (240x58)
     // =========================================================================
+    function shapeRadiusAt(theta, kind) {
+        if (kind === 0) return 1;
+        if (kind === 1 || kind === 2) {
+            const n = kind === 1 ? 4 : 6;
+            const sector = (Math.PI * 2) / n;
+            const a = (((theta % sector) + sector) % sector) - sector * 0.5;
+            return Math.cos(Math.PI / n) / Math.max(0.28, Math.cos(a));
+        }
+        const pts = kind === 3 ? 4 : 8;
+        return 0.52 + 0.48 * Math.pow(0.5 + 0.5 * Math.cos(pts * theta), 1.5);
+    }
+
+    function drawMorphShape(ctx, cx, cy, radius, opts = {}) {
+        const {
+            fromKind = 0,
+            toKind = 1,
+            morphT = 0,
+            rot = 0,
+            aspectX = 1,
+            axisAngle = 0,
+            color = "#7ec4ff",
+            accent = "#fffdf0",
+            alpha = 1,
+            dotsOnly = false,
+            sparkleVertices = false,
+        } = opts;
+        if (radius < 1 || alpha <= 0.04) return;
+
+        const m = easeInOut(clamp(morphT, 0, 1));
+        const steps = Math.max(20, Math.min(88, Math.round(radius * 6.5)));
+        const cosA = Math.cos(axisAngle);
+        const sinA = Math.sin(axisAngle);
+
+        ctx.save();
+        ctx.globalAlpha = clamp(alpha, 0, 1);
+
+        for (let i = 0; i < steps; i++) {
+            if (dotsOnly && (i & 1) === 1) continue;
+            const theta = (i / steps) * Math.PI * 2;
+            const rNorm = lerp(shapeRadiusAt(theta, fromKind), shapeRadiusAt(theta, toKind), m);
+            const r = radius * rNorm;
+            const lx = Math.cos(theta + rot) * r * aspectX;
+            const ly = Math.sin(theta + rot) * r;
+            const sx = cx + lx * cosA - ly * sinA;
+            const sy = cy + lx * sinA + ly * cosA;
+            px(ctx, sx, sy, (i % 6 === 0 && accent) ? accent : color, 1, 1);
+        }
+
+        if (sparkleVertices) {
+            const vCount = toKind === 2 ? 6 : toKind === 4 ? 8 : 4;
+            for (let k = 0; k < vCount; k++) {
+                const theta = (k / vCount) * Math.PI * 2;
+                const rNorm = lerp(shapeRadiusAt(theta, fromKind), shapeRadiusAt(theta, toKind), m);
+                const r = radius * rNorm;
+                const lx = Math.cos(theta + rot) * r * aspectX;
+                const ly = Math.sin(theta + rot) * r;
+                const sx = cx + lx * cosA - ly * sinA;
+                const sy = cy + lx * sinA + ly * cosA;
+                px(ctx, sx, sy, accent || "#fffdf0", 1, 1);
+            }
+        }
+        ctx.restore();
+    }
+
     class OrbitalBannerScene {
         constructor(w = 240, h = 58) {
             this.w = w;
             this.h = h;
-            this.stars = createStars(w, h, 28, 505);
+            this.stars = createStars(w, h, 34, 505);
             this.dust = new SpaceDustField(w, h, 22, 606);
-            this.miniSats = new MiniSatellitePool(5);
+            this.miniSats = new MiniSatellitePool(6);
             this.sparks = [];
+            this.ripples = [];
+            this.clickBursts = [];
             this.time = Math.random() * 40;
             this.pointerX = 0.5;
+            this.pointerY = 0.5;
             this.smoothPointerX = 0.5;
+            this.smoothPointerY = 0.5;
+            this.pointerVelX = 0;
+            this.smoothVelX = 0;
+            this.lastWakeSpawn = 0;
+            this.lastRippleSpawn = 0;
             this.pointerActive = false;
             this.pointerStrength = 0;
             this.img = null;
         }
-        setPointer(u) {
-            this.pointerX = clamp(u, 0, 1);
+        setPointer(u, v = 0.5) {
+            const nu = clamp(u, 0, 1);
+            const nv = clamp(v, 0, 1);
+            if (this.pointerActive) {
+                this.pointerVelX = clamp((nu - this.pointerX) * 18, -3, 3);
+            }
+            this.pointerX = nu;
+            this.pointerY = nv;
             this.pointerActive = true;
         }
         clearPointer() {
             this.pointerActive = false;
+            this.pointerVelX = 0;
         }
         spawnSatellite(u, v) {
-            this.miniSats.spawn(u * this.w, v * this.h);
+            const nu = clamp(u, 0, 1);
+            const nv = clamp(v, 0, 1);
+            const sx = clamp(nu * this.w, 6, this.w - 6);
+            const sy = clamp(nv * this.h, 6, this.h - 6);
+            this.miniSats.spawn(sx, sy);
+            this._pushRipple(nu, 3.6, 1.35);
+            this.clickBursts.push({
+                x: sx,
+                y: sy,
+                life: 0,
+                maxLife: 0.85,
+                fromKind: 0,
+                toKind: 4,
+                r0: 2,
+                r1: 12,
+                color: "#7ec4ff",
+                accent: "#fffdf0",
+            });
+            if (this.clickBursts.length > 6) this.clickBursts.shift();
+        }
+        _pushRipple(nx, amp = 2.4, maxLife = 1.2) {
+            if (this.ripples.length >= 5) this.ripples.shift();
+            this.ripples.push({
+                x: nx,
+                age: 0,
+                maxLife,
+                amp,
+            });
         }
         _crestAt(nx, t) {
             const warpA = Math.sin(nx * 2.9 - t * 0.23) * 1.35 + Math.cos(nx * 1.7 + t * 0.17) * 0.8;
@@ -475,48 +581,108 @@
             const w3 = Math.sin(nx * 18.7 + t * 0.91 - warpA * 0.7) * 1.8 * env1;
 
             const dx = nx - this.smoothPointerX;
-            const hoverEnv = Math.exp(-dx * dx * 28) * this.pointerStrength;
-            const ripple = Math.sin(dx * 24 - t * 3.4) * hoverEnv * 2.1;
-            const pointerLift = hoverEnv * 7.4 + ripple;
-            const crestY = this.h * 0.56 + w1 + w2 + w3 - pointerLift;
-            return { crestY, hoverEnv, warpA, warpB };
+            const hoverEnv = Math.exp(-dx * dx * 22) * this.pointerStrength;
+            // Cursor vertical proximity makes the magnetic crest swell higher when hovering near/above the wave
+            const proxLift = 6.2 + (1 - this.smoothPointerY) * 4.2;
+            const wakeTilt = Math.sin(dx * 22 - t * 3.8 + this.smoothVelX * 1.4) * hoverEnv * (2.0 + Math.abs(this.smoothVelX) * 0.7);
+            const pointerLift = hoverEnv * proxLift + wakeTilt;
+
+            // Propagating wave ripples along the crest
+            let rippleOffset = 0;
+            let rippleEnergy = 0;
+            for (const rp of this.ripples) {
+                const dist = Math.abs(nx - rp.x);
+                const front = rp.age * 0.52;
+                const band = Math.exp(-Math.pow((dist - front) * 9.5, 2));
+                const fade = 1 - rp.age / rp.maxLife;
+                const wave = Math.sin((dist - front) * 36) * band * fade;
+                rippleOffset += wave * rp.amp;
+                rippleEnergy += band * fade * 0.45;
+            }
+
+            const crestY = this.h * 0.56 + w1 + w2 + w3 - pointerLift - rippleOffset;
+            return { crestY, hoverEnv, rippleEnergy, warpA, warpB };
         }
         update(dt, reducedMotion) {
             this.time += dt;
             this.dust.update(dt, reducedMotion);
             this.miniSats.update(dt, reducedMotion);
+
             const targetStrength = (!reducedMotion && this.pointerActive) ? 1 : 0;
             const k = 1 - Math.exp(-dt * 9);
             this.pointerStrength = lerp(this.pointerStrength, targetStrength, k);
-            this.smoothPointerX = lerp(this.smoothPointerX, this.pointerX, 1 - Math.exp(-dt * 12));
+            this.smoothPointerX = lerp(this.smoothPointerX, this.pointerX, 1 - Math.exp(-dt * 14));
+            this.smoothPointerY = lerp(this.smoothPointerY, this.pointerY, 1 - Math.exp(-dt * 12));
+            this.smoothVelX = lerp(this.smoothVelX, this.pointerVelX, 1 - Math.exp(-dt * 10));
+            this.pointerVelX *= Math.pow(0.08, dt);
 
-            if (!reducedMotion) {
-                const spawnRate = this.pointerActive ? 14 : 6.5;
-                if (Math.random() < dt * spawnRate && this.sparks.length < 22) {
-                    const nx = (this.pointerActive && Math.random() < 0.55)
-                        ? clamp(this.smoothPointerX + (Math.random() - 0.5) * 0.18, 0.04, 0.96)
-                        : 0.04 + Math.random() * 0.92;
-                    const { crestY } = this._crestAt(nx, this.time);
+            if (reducedMotion) {
+                this.sparks.length = 0;
+                this.ripples.length = 0;
+                this.clickBursts.length = 0;
+                return;
+            }
+
+            // Spawn subtle wave ripples and wake embers during fast pointer sweeps
+            if (this.pointerActive) {
+                const speed = Math.abs(this.smoothVelX);
+                if (speed > 0.42 && this.time - this.lastRippleSpawn > 0.28) {
+                    this.lastRippleSpawn = this.time;
+                    this._pushRipple(this.smoothPointerX, clamp(1.3 + speed * 0.85, 1.4, 2.8), 0.95);
+                }
+                if (speed > 0.16 && this.time - this.lastWakeSpawn > 0.045 && this.sparks.length < 34) {
+                    this.lastWakeSpawn = this.time;
                     this.sparks.push({
-                        x: nx * this.w,
-                        y: crestY + (Math.random() - 0.5) * 4,
-                        vx: (Math.random() - 0.5) * 10,
-                        vy: -5 - Math.random() * 11,
+                        x: this.smoothPointerX * this.w + (Math.random() - 0.5) * 8,
+                        y: this.smoothPointerY * this.h + (Math.random() - 0.5) * 6,
+                        vx: this.smoothVelX * 14 + (Math.random() - 0.5) * 10,
+                        vy: -6 - Math.random() * 12,
                         life: 0,
-                        maxLife: 0.7 + Math.random() * 1.1,
-                        warm: Math.random() > 0.55,
+                        maxLife: 0.65 + Math.random() * 0.65,
+                        warm: Math.random() > 0.45,
                     });
                 }
-                for (let i = this.sparks.length - 1; i >= 0; i--) {
-                    const s = this.sparks[i];
-                    s.life += dt;
-                    if (s.life >= s.maxLife) {
-                        this.sparks.splice(i, 1);
-                        continue;
-                    }
-                    s.x += s.vx * dt;
-                    s.y += s.vy * dt;
+            }
+
+            for (let i = this.ripples.length - 1; i >= 0; i--) {
+                this.ripples[i].age += dt;
+                if (this.ripples[i].age >= this.ripples[i].maxLife) {
+                    this.ripples.splice(i, 1);
                 }
+            }
+
+            for (let i = this.clickBursts.length - 1; i >= 0; i--) {
+                this.clickBursts[i].life += dt;
+                if (this.clickBursts[i].life >= this.clickBursts[i].maxLife) {
+                    this.clickBursts.splice(i, 1);
+                }
+            }
+
+            const spawnRate = this.pointerActive ? 15 : 6.5;
+            if (Math.random() < dt * spawnRate && this.sparks.length < 34) {
+                const nx = (this.pointerActive && Math.random() < 0.6)
+                    ? clamp(this.smoothPointerX + (Math.random() - 0.5) * 0.2, 0.04, 0.96)
+                    : 0.04 + Math.random() * 0.92;
+                const { crestY } = this._crestAt(nx, this.time);
+                this.sparks.push({
+                    x: nx * this.w,
+                    y: crestY + (Math.random() - 0.5) * 4,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: -5 - Math.random() * 11,
+                    life: 0,
+                    maxLife: 0.7 + Math.random() * 1.1,
+                    warm: Math.random() > 0.52,
+                });
+            }
+            for (let i = this.sparks.length - 1; i >= 0; i--) {
+                const s = this.sparks[i];
+                s.life += dt;
+                if (s.life >= s.maxLife) {
+                    this.sparks.splice(i, 1);
+                    continue;
+                }
+                s.x += s.vx * dt;
+                s.y += s.vy * dt;
             }
         }
         draw(ctx, reducedMotion) {
@@ -527,12 +693,16 @@
             }
             const data = this.img.data;
             const t = reducedMotion ? 1.4 : this.time;
+            const ptrX = this.smoothPointerX * w;
+            const ptrY = this.smoothPointerY * h;
+            const ptrStr = reducedMotion ? 0 : this.pointerStrength;
 
             for (let x = 0; x < w; x++) {
                 const nx = x / w;
-                const { crestY, hoverEnv, warpA, warpB } = this._crestAt(nx, t);
+                const { crestY, hoverEnv, rippleEnergy, warpA, warpB } = this._crestAt(nx, t);
                 const flareNoise = Math.sin(nx * 6.9 - t * 0.41 + warpA) * 0.5 + Math.cos(nx * 3.1 + t * 0.27 + warpB) * 0.5;
-                const warmShift = clamp(0.45 + flareNoise * 0.45 + hoverEnv * 0.28, 0, 1);
+                const warmShift = clamp(0.45 + flareNoise * 0.45 + hoverEnv * 0.34 + rippleEnergy * 0.22, 0, 1);
+                const pdx = (x - ptrX) / 24;
 
                 for (let y = 0; y < h; y++) {
                     const idx = (y * w + x) * 4;
@@ -542,7 +712,11 @@
                     let intensity = dist < 0
                         ? Math.exp(dist * 0.16) * 0.85
                         : Math.max(0, 1 - dist / (h * 0.65)) * bottomFade;
-                    intensity = clamp(intensity + hoverEnv * 0.17 + Math.max(0, flareNoise) * 0.08, 0, 1);
+
+                    // 2D Bayer-dithered cursor aurora halo around pointer
+                    const pdy = (y - ptrY) / 16;
+                    const cursorHalo = ptrStr * Math.exp(-(pdx * pdx + pdy * pdy) * 1.15) * 0.32 * bottomFade;
+                    intensity = clamp(intensity + hoverEnv * 0.18 + rippleEnergy * 0.2 + cursorHalo + Math.max(0, flareNoise) * 0.08, 0, 1);
 
                     let r = 0, g = 0, b = 0, a = 0;
                     if (intensity > 0.08) {
@@ -562,10 +736,15 @@
                             b = Math.round(lerp(244, 224, warmShift));
                             a = 255;
                         } else if (step >= 4) {
+                            const peak = intensity > 0.93 && thresh < 0.28;
                             if (warmShift * intensity > 0.54 + thresh * 0.34) {
-                                r = 236; g = 168; b = 114;
+                                r = peak ? 252 : 236;
+                                g = peak ? 206 : 168;
+                                b = peak ? 148 : 114;
                             } else {
-                                r = 162; g = 208; b = 255;
+                                r = peak ? 212 : 162;
+                                g = peak ? 236 : 208;
+                                b = 255;
                             }
                             a = 255;
                         }
@@ -578,13 +757,41 @@
             }
             ctx.putImageData(this.img, 0, 0);
 
+            // Stars brighten & bloom into plus-stars near cursor
+            const pxOff = (this.smoothPointerX - 0.5) * 3;
             for (const st of this.stars) {
                 if (st.y > h * 0.68) continue;
+                const sx = Math.round(st.x + pxOff);
+                const dx = sx - ptrX;
+                const dy = st.y - ptrY;
+                const nearCursor = ptrStr > 0.15 && (dx * dx + dy * dy) < 625;
                 const tw = Math.sin(this.time * st.speed + st.phase);
-                if (tw < -0.3) continue;
-                if (st.plus) drawPlusStar(ctx, st.x, st.y, st.color, tw > 0.72);
-                else px(ctx, st.x, st.y, tw > 0.6 ? PAL.starHi : st.color);
+                if (!nearCursor && tw < -0.3) continue;
+                if (st.plus || nearCursor) {
+                    drawPlusStar(ctx, sx, st.y, nearCursor ? PAL.starLav : st.color, nearCursor || tw > 0.72);
+                } else {
+                    px(ctx, sx, st.y, tw > 0.6 ? PAL.starHi : st.color);
+                }
             }
+
+            // Click morphing star-ring bursts
+            for (const b of this.clickBursts) {
+                const bt = b.life / b.maxLife;
+                const r = lerp(b.r0, b.r1, easeOut(bt));
+                const alpha = bt < 0.14 ? bt / 0.14 : clamp(1 - (bt - 0.14) / 0.86, 0, 1);
+                drawMorphShape(ctx, b.x, b.y, r, {
+                    fromKind: b.fromKind,
+                    toKind: b.toKind,
+                    morphT: bt,
+                    rot: bt * 0.95,
+                    color: b.color,
+                    accent: b.accent,
+                    alpha,
+                    dotsOnly: bt > 0.55,
+                    sparkleVertices: true,
+                });
+            }
+
             for (const s of this.sparks) {
                 const lt = s.life / s.maxLife;
                 const col = s.warm
@@ -713,6 +920,7 @@
             this.upperCtx = this.upperBuf.getContext("2d");
             this.time = 0;
             this.phaseTime = 0;
+            this.delay = Math.max(0, opts.startDelay || 0);
             this.duration = 14.5;
             this.sparksFired = false;
             this.deployFired = false;
@@ -1005,6 +1213,10 @@
             this.dust.update(dt, reducedMotion);
             this.miniSats.update(dt, reducedMotion);
             if (reducedMotion) return;
+            if (this.delay > 0) {
+                this.delay = Math.max(0, this.delay - dt);
+                return;
+            }
             if (!this.loop && this.completed) {
                 this.clouds.update(dt);
                 return;
@@ -1110,6 +1322,13 @@
         draw(ctx, reducedMotion) {
             ctx.clearRect(0, 0, this.w, this.h);
             this.dust.draw(ctx, false);
+
+            // Clip rockets/plumes to the left & right side margins so they never bleed into the transparent top banner
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, this.leftW, this.h);
+            ctx.rect(this.rightX, 0, this.w - this.rightX, this.h);
+            ctx.clip();
 
             const m = this._metrics();
             const p = reducedMotion ? 1.0 : this.phaseTime / this.duration;
@@ -1247,6 +1466,7 @@
             }
 
             this.clouds.draw(ctx);
+            ctx.restore();
             this.miniSats.draw(ctx);
         }
     }

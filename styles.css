@@ -553,9 +553,9 @@ h1 {
     border-radius: 7px;
 }
 
-.project-link:active img { transform: scale(0.91); }
+.project-link:active > img { transform: scale(0.91); }
 
-.project-link img {
+.project-link > img {
     display: block;
     flex: none;
     border-radius: 6px;
@@ -581,19 +581,44 @@ h1 {
 
 .project-link > .arrow { font-size: 13px; opacity: 0.4; }
 
+.store-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+}
+
+.store-icon {
+    display: block;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 0;
+    transition: transform var(--duration-fast) var(--ease-out);
+}
+
 .store-link, .project-preview-label {
     color: var(--muted);
     font: 11px/1 var(--mono);
     white-space: nowrap;
 }
 
+.project:has(.store-link) .project-link {
+    padding-right: 4px;
+}
+
 .store-link {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    flex: none;
     min-height: 44px;
-    padding-inline: 9px;
-    border-radius: 6px;
+    padding: 6px 10px 6px 5px;
+    border-radius: 7px;
+    transition: transform var(--duration-fast) var(--ease-out);
 }
+
+.store-link:active { transform: scale(0.92); }
 
 .experience {
     display: grid;
@@ -826,7 +851,10 @@ h1 {
     .project-group:hover .group-folder { transform: translateY(-2px) rotate(-12deg); }
     .project-group:hover .group-tag { color: var(--text); }
 
-    .store-link:hover { color: var(--primary); }
+    .store-link:hover .store-icon,
+    .project-link:hover .store-icon {
+        transform: scale(1.1);
+    }
 
     .project:hover { background: var(--hover); }
     .project:hover .project-text strong { color: var(--primary); }
@@ -865,8 +893,8 @@ h1 {
         background: #e5e5e5;
     }
 
-    .project-link:hover img { transform: translateY(-1px) rotate(-6deg) scale(1.07); }
-    .project-link:hover:active img { transform: scale(0.91); }
+    .project-link:hover > img { transform: translateY(-1px) rotate(-6deg) scale(1.07); }
+    .project-link:hover:active > img { transform: scale(0.91); }
 
     a:hover .arrow { transform: translate(2px, -2px); }
 }
@@ -902,8 +930,10 @@ h1 {
     .ai-aura { animation: none; background-position: 0% 25%; }
     .nav-pill:hover, .nav-pill:active, .action:hover, .action:active,
     .contact-cell:active, .project-group:hover .group-folder,
-    .identity img:hover, a:hover .arrow, .project-link:hover img,
-    .project-link:active img, .project-link:hover:active img { transform: none; }
+    .identity img:hover, a:hover .arrow, .project-link:hover > img,
+    .project-link:active > img, .project-link:hover:active > img,
+    .store-link:hover .store-icon, .project-link:hover .store-icon,
+    .store-link:active { transform: none; }
 }
 
 .orbital-map::before {
