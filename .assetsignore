@@ -1,0 +1,9 @@
+.git
+.vscode
+.wrangler
+.gitignore
+.assetsignore
+.DS_Store
+wrangler.jsonc
+api
+tests
