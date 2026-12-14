@@ -180,6 +180,37 @@ button { font: inherit; }
     color: var(--background);
 }
 
+/* Orbital descent probe gliding down .shell right rail */
+.descent-probe {
+    position: absolute;
+    right: -3px;
+    top: 0;
+    z-index: 6;
+    width: 5px;
+    height: 5px;
+    border-radius: 1px;
+    background: var(--text);
+    box-shadow: 0 0 8px var(--primary);
+    pointer-events: none;
+    will-change: transform;
+    opacity: 0.85;
+}
+
+.descent-probe::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    bottom: 5px;
+    width: 1px;
+    height: 22px;
+    background: linear-gradient(to top, var(--primary), transparent);
+    opacity: 0.55;
+}
+
+@media (max-width: 580px) {
+    .descent-probe { display: none; }
+}
+
 .shell {
     position: relative;
     z-index: 1;
@@ -954,6 +985,29 @@ h1 {
     padding: 10px var(--gutter);
     border-top: 1px solid var(--line);
     font-size: 13px;
+    transition: background-color var(--duration-base) var(--ease-out);
+}
+
+.stack-detail {
+    color: var(--muted);
+    font: 10.5px/1 var(--mono);
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(4px);
+    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+@media (min-width: 720px) {
+    .stack div { grid-template-columns: 96px minmax(0, 1fr) auto; }
+}
+
+@media (max-width: 719px) {
+    .stack-detail { display: none; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .stack div:hover { background: var(--hover); }
+    .stack div:hover .stack-detail { opacity: 0.88; transform: none; }
 }
 
 .stack dt {
@@ -1169,8 +1223,36 @@ h1 {
     .intro-links { animation-delay: 155ms; }
 }
 
+/* Orbital descent probe gliding down .shell right rail */
+.descent-probe {
+    position: absolute;
+    right: -3px;
+    top: 0;
+    z-index: 6;
+    width: 5px;
+    height: 5px;
+    border-radius: 1px;
+    background: var(--text);
+    box-shadow: 0 0 8px var(--primary);
+    pointer-events: none;
+    will-change: transform;
+    opacity: 0.85;
+}
+
+.descent-probe::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    bottom: 5px;
+    width: 1px;
+    height: 22px;
+    background: linear-gradient(to top, var(--primary), transparent);
+    opacity: 0.55;
+}
+
 @media (max-width: 580px) {
     :root { --gutter: 16px; }
+    .descent-probe { display: none; }
     .shell { width: min(100% - 16px, var(--shell-w)); }
     .header { padding-inline: 12px; }
     .header-cluster:last-child .nav-pill:first-child span { display: none; }

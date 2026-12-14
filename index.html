@@ -28,9 +28,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap">
     <script>if (localStorage.getItem("portfolio-theme") === "light") document.documentElement.dataset.theme = "light";</script>
-    <link rel="stylesheet" href="styles.css?v=9">
-    <script src="pixel-rocket.js?v=9" defer></script>
-    <script src="app.js?v=9" defer></script>
+    <link rel="stylesheet" href="styles.css?v=11">
+    <script src="pixel-rocket.js?v=11" defer></script>
+    <script src="app.js?v=11" defer></script>
 </head>
 <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -39,6 +39,7 @@
     <div class="side-sky side-sky-right" aria-hidden="true"></div>
 
     <div class="shell">
+        <span class="descent-probe" aria-hidden="true"></span>
         <header class="header">
             <nav class="nav-pills header-cluster" aria-label="Primary">
                 <a class="nav-pill nav-pill-accent" href="#work">Work</a>
@@ -295,18 +296,22 @@
                     <div>
                         <dt>01 Mobile</dt>
                         <dd><strong>React Native</strong>, <strong>TypeScript</strong>, Expo / EAS, iOS &amp; Android native modules</dd>
+                        <span class="stack-detail" aria-hidden="true">Reanimated · JSI · Swift/Kotlin</span>
                     </div>
                     <div>
                         <dt>02 AI &amp; Apps</dt>
                         <dd><strong>AI workflows &amp; LLM features</strong>, payments, push notifications, real-time sync</dd>
+                        <span class="stack-detail" aria-hidden="true">LLM SDKs · IAP · FCM</span>
                     </div>
                     <div>
                         <dt>03 Backend</dt>
                         <dd><strong>REST &amp; GraphQL APIs</strong>, Node.js, auth, databases, webhooks</dd>
+                        <span class="stack-detail" aria-hidden="true">WebSockets · GraphQL · Edge</span>
                     </div>
                     <div>
                         <dt>04 Delivery</dt>
                         <dd><strong>60fps performance</strong>, CI/CD pipelines, App Store &amp; Google Play releases</dd>
+                        <span class="stack-detail" aria-hidden="true">EAS Submit · Detox · Perf</span>
                     </div>
                 </dl>
             </section>

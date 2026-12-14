@@ -798,6 +798,39 @@ const initCommandPalette = () => {
     });
 };
 
+// Scroll-synced orbital probe along right .shell border rail
+const initDescentProbe = () => {
+    const probe = document.querySelector(".descent-probe");
+    if (!probe || !shell) return;
+
+    let raf = 0;
+    const update = () => {
+        raf = 0;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const p = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+        const maxY = Math.max(0, shell.offsetHeight - 8);
+        probe.style.transform = `translate3d(0, ${Math.round(p * maxY)}px, 0)`;
+    };
+
+    const schedule = () => {
+        if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+};
+
+// Dynamic browser tab title on leave + return
+const initTabTitle = () => {
+    const baseTitle = document.title;
+    document.addEventListener("visibilitychange", () => {
+        document.title = document.hidden ? "Transmission paused · Shobhit Shah" : baseTitle;
+    });
+};
+
 initSuratClock();
 initWorkFolders();
 initCommandPalette();
+initDescentProbe();
+initTabTitle();
