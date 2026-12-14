@@ -40,14 +40,42 @@ if (window.PixelRocket) {
     const rightSky = document.querySelector(".side-sky-right");
     const orbitalCanvas = document.querySelector(".orbital-rocket-canvas");
     const globeCanvas = document.querySelector(".footer-globe-canvas");
-    const signalBtn = document.querySelector(".globe-signal-btn");
-    const signalLabel = document.querySelector(".globe-signal-label");
 
     const actors = [];
+    let viewportStage = null;
+
+    const playSignalChime = () => {
+        if (reduceMotionQuery.matches) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        try {
+            const audio = new AudioCtx();
+            const now = audio.currentTime;
+            const tone = (freq, start, dur) => {
+                const osc = audio.createOscillator();
+                const gain = audio.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(freq, now + start);
+                gain.gain.setValueAtTime(0.0001, now + start);
+                gain.gain.linearRampToValueAtTime(0.045, now + start + 0.014);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+                osc.connect(gain);
+                gain.connect(audio.destination);
+                osc.start(now + start);
+                osc.stop(now + start + dur + 0.02);
+            };
+            tone(523.25, 0, 0.085);
+            tone(783.99, 0.065, 0.14);
+            setTimeout(() => audio.close().catch(() => {}), 360);
+        } catch {
+            // AudioContext may be blocked by browser policy
+        }
+    };
 
     if (spaceStage) {
         const ctx = spaceStage.getContext("2d");
         const stage = new ViewportLaunchScene(660, 420, { loop: false });
+        viewportStage = stage;
 
         const syncStage = () => {
             const rect = spaceStage.getBoundingClientRect();
@@ -119,7 +147,17 @@ if (window.PixelRocket) {
         const ctx = globeCanvas.getContext("2d");
         const globe = new FooterGlobeScene(globeCanvas.width, globeCanvas.height);
         const globeWrap = globeCanvas.closest(".footer-globe-wrap");
-        let resetSignal;
+
+        const triggerPulseAndSatellite = () => {
+            globe.triggerPulse();
+            playSignalChime();
+            if (viewportStage && spaceStage && !reduceMotionQuery.matches) {
+                const cw = spaceStage.width;
+                const ch = spaceStage.height;
+                const sideX = Math.random() < 0.5 ? cw * 0.14 : cw * 0.86;
+                viewportStage.spawnSatellite(sideX, ch * (0.68 + Math.random() * 0.18));
+            }
+        };
 
         if (globeWrap) {
             globeWrap.addEventListener("pointermove", (event) => {
@@ -129,24 +167,15 @@ if (window.PixelRocket) {
             });
             globeWrap.addEventListener("pointerleave", () => globe.setPointer(0.5));
             globeWrap.addEventListener("click", (event) => {
-                if (reduceMotionQuery.matches || event.target.closest(".globe-signal-btn")) return;
+                if (reduceMotionQuery.matches) return;
                 const b = globeWrap.getBoundingClientRect();
+                globe.triggerPulse();
+                playSignalChime();
                 globe.spawnSatellite((event.clientX - b.left) / b.width, (event.clientY - b.top) / b.height);
             });
         }
 
-        if (signalBtn && signalLabel) {
-            signalBtn.addEventListener("click", () => {
-                globe.triggerPulse();
-                signalBtn.setAttribute("data-sent", "");
-                signalLabel.textContent = "Signal received · Say hi";
-                clearTimeout(resetSignal);
-                resetSignal = setTimeout(() => {
-                    signalBtn.removeAttribute("data-sent");
-                    signalLabel.textContent = "Send a signal";
-                }, 2200);
-            });
-        }
+        window.addEventListener("portfolio:pulse", triggerPulseAndSatellite);
 
         actors.push({
             update: (dt, rm) => globe.update(dt, rm),
@@ -505,3 +534,248 @@ if (hoverPointer.matches && workSection && projectRows.length > 0) {
         if (preview.hasAttribute("data-open")) hidePreview();
     }, { passive: true });
 }
+
+// Live Surat Time (IST · Asia/Kolkata)
+const initSuratClock = () => {
+    const headerClock = document.querySelector("#local-time");
+    const footerClock = document.querySelector("#footer-local-time");
+    if (!headerClock && !footerClock) return;
+
+    const formatter = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+    });
+
+    const renderTime = () => {
+        const label = `${formatter.format(new Date())} IST`;
+        if (headerClock) headerClock.textContent = label;
+        if (footerClock) footerClock.textContent = label;
+    };
+
+    renderTime();
+    setInterval(renderTime, 15000);
+};
+
+// Collapsible Work Folders (matches editorial folder rhythm)
+const initWorkFolders = () => {
+    const buttons = document.querySelectorAll(".project-group-btn");
+    for (const btn of buttons) {
+        const panelId = btn.getAttribute("aria-controls");
+        const panel = panelId ? document.getElementById(panelId) : null;
+        if (!panel) continue;
+
+        btn.addEventListener("click", () => {
+            const expanded = btn.getAttribute("aria-expanded") === "true";
+            const next = !expanded;
+            btn.setAttribute("aria-expanded", String(next));
+            if (next) {
+                panel.removeAttribute("data-collapsed");
+                panel.removeAttribute("inert");
+            } else {
+                panel.setAttribute("data-collapsed", "");
+                panel.setAttribute("inert", "");
+                document.querySelector(".store-preview")?.removeAttribute("data-open");
+            }
+        });
+    }
+};
+
+// Command Palette (Cmd+K / Ctrl+K / /)
+const initCommandPalette = () => {
+    const items = [
+        {
+            group: "Actions",
+            title: "Copy email address",
+            sub: "shobhitshah094@gmail.com",
+            hint: "Copy",
+            run: () => copyButton?.click(),
+        },
+        {
+            group: "Actions",
+            title: "Open Resume",
+            sub: "ShobhitCV.pdf",
+            hint: "PDF ↗",
+            run: () => window.open("ShobhitCV.pdf", "_blank", "noopener"),
+        },
+        {
+            group: "Actions",
+            title: "Launch orbital satellite",
+            sub: "Pulse footer globe & sky satellite",
+            hint: "Run",
+            run: () => window.dispatchEvent(new CustomEvent("portfolio:pulse")),
+        },
+        {
+            group: "Actions",
+            title: "Open GitHub",
+            sub: "@ShobhitShah1",
+            hint: "Link ↗",
+            run: () => window.open("https://github.com/ShobhitShah1/", "_blank", "noopener"),
+        },
+        {
+            group: "Actions",
+            title: "Open LinkedIn",
+            sub: "/in/shobhit-shah",
+            hint: "Link ↗",
+            run: () => window.open("https://www.linkedin.com/in/shobhit-shah-9445a321b/", "_blank", "noopener"),
+        },
+    ];
+
+    for (const row of document.querySelectorAll("#work .project")) {
+        const primary = row.querySelector(".project-link");
+        const secondary = row.querySelector(".store-link");
+        const name = primary?.querySelector(".project-text strong")?.textContent?.trim();
+        const desc = primary?.querySelector(".project-text span")?.textContent?.trim() || "";
+        const playUrl = primary?.getAttribute("href");
+        const appUrl = secondary?.getAttribute("href");
+        if (!name || !playUrl) continue;
+
+        items.push({
+            group: "Apps",
+            title: name,
+            sub: desc,
+            hint: appUrl ? "Play + iOS ↗" : "Google Play ↗",
+            run: () => window.open(playUrl, "_blank", "noopener"),
+        });
+    }
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "cmdk-backdrop";
+    backdrop.setAttribute("aria-hidden", "true");
+    backdrop.innerHTML = `
+        <div class="cmdk-dialog" role="dialog" aria-modal="true" aria-label="Quick command menu">
+            <div class="cmdk-head">
+                <input class="cmdk-input" type="text" placeholder="Search apps or actions..." autocomplete="off" spellcheck="false">
+                <span class="cmdk-esc">ESC</span>
+            </div>
+            <ul class="cmdk-list" role="listbox"></ul>
+        </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const input = backdrop.querySelector(".cmdk-input");
+    const list = backdrop.querySelector(".cmdk-list");
+    let activeIdx = 0;
+    let filtered = items.slice();
+    let returnFocusEl = null;
+
+    const render = () => {
+        const q = input.value.trim().toLowerCase();
+        filtered = q
+            ? items.filter((it) => `${it.title} ${it.sub} ${it.group}`.toLowerCase().includes(q))
+            : items.slice();
+
+        if (activeIdx >= filtered.length) activeIdx = Math.max(0, filtered.length - 1);
+        list.innerHTML = "";
+
+        if (filtered.length === 0) {
+            list.innerHTML = `<li class="cmdk-empty">No matching app or action</li>`;
+            return;
+        }
+
+        let currentGroup = "";
+        filtered.forEach((item, idx) => {
+            if (item.group !== currentGroup) {
+                currentGroup = item.group;
+                const label = document.createElement("li");
+                label.className = "cmdk-group-label";
+                label.textContent = currentGroup;
+                list.appendChild(label);
+            }
+            const li = document.createElement("li");
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "cmdk-item";
+            btn.setAttribute("role", "option");
+            if (idx === activeIdx) btn.setAttribute("data-active", "");
+            btn.innerHTML = `
+                <span class="cmdk-item-main">
+                    <span class="cmdk-item-title"></span>
+                    <span class="cmdk-item-sub"></span>
+                </span>
+                <span class="cmdk-item-hint"></span>
+            `;
+            btn.querySelector(".cmdk-item-title").textContent = item.title;
+            btn.querySelector(".cmdk-item-sub").textContent = item.sub;
+            btn.querySelector(".cmdk-item-hint").textContent = item.hint;
+            btn.addEventListener("mouseenter", () => {
+                activeIdx = idx;
+                for (const el of list.querySelectorAll(".cmdk-item")) el.removeAttribute("data-active");
+                btn.setAttribute("data-active", "");
+            });
+            btn.addEventListener("click", () => {
+                close();
+                item.run();
+            });
+            li.appendChild(btn);
+            list.appendChild(li);
+        });
+    };
+
+    const open = () => {
+        returnFocusEl = document.activeElement;
+        input.value = "";
+        activeIdx = 0;
+        render();
+        backdrop.setAttribute("data-open", "");
+        backdrop.setAttribute("aria-hidden", "false");
+        requestAnimationFrame(() => input.focus());
+    };
+
+    const close = () => {
+        backdrop.removeAttribute("data-open");
+        backdrop.setAttribute("aria-hidden", "true");
+        if (returnFocusEl instanceof HTMLElement) returnFocusEl.focus();
+    };
+
+    backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) close();
+    });
+    input.addEventListener("input", () => {
+        activeIdx = 0;
+        render();
+    });
+    input.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") {
+            e.preventDefault();
+            if (filtered.length > 0) {
+                activeIdx = (activeIdx + 1) % filtered.length;
+                render();
+                list.querySelector("[data-active]")?.scrollIntoView({ block: "nearest" });
+            }
+        } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            if (filtered.length > 0) {
+                activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+                render();
+                list.querySelector("[data-active]")?.scrollIntoView({ block: "nearest" });
+            }
+        } else if (e.key === "Enter" && filtered[activeIdx]) {
+            e.preventDefault();
+            const chosen = filtered[activeIdx];
+            close();
+            chosen.run();
+        } else if (e.key === "Escape") {
+            e.preventDefault();
+            close();
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        const target = e.target;
+        const editing = target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            if (backdrop.hasAttribute("data-open")) close();
+            else open();
+        } else if (!editing && e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            e.preventDefault();
+            open();
+        }
+    });
+};
+
+initSuratClock();
+initWorkFolders();
+initCommandPalette();

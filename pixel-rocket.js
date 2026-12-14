@@ -1482,6 +1482,7 @@
             this.spin = 0.6;
             this.pointerX = 0.5;
             this.pulses = [];
+            this.beacons = [];
             this.miniSats = new MiniSatellitePool(6);
             this.stars = createStars(w, h, 16, 909);
             this.img = null;
@@ -1493,8 +1494,10 @@
             this.miniSats.spawn(u * this.w, v * this.h);
         }
         triggerPulse() {
-            this.pulses.push({ t: 0, max: 1.4 });
+            this.pulses.push({ t: 0, max: 1.45 });
             if (this.pulses.length > 4) this.pulses.shift();
+            this.beacons.push({ x: this.w * 0.5, y: 12, vy: -28, t: 0, max: 0.72 });
+            if (this.beacons.length > 4) this.beacons.shift();
         }
         update(dt, reducedMotion) {
             this.time += dt;
@@ -1503,6 +1506,12 @@
             for (let i = this.pulses.length - 1; i >= 0; i--) {
                 this.pulses[i].t += dt;
                 if (this.pulses[i].t >= this.pulses[i].max) this.pulses.splice(i, 1);
+            }
+            for (let i = this.beacons.length - 1; i >= 0; i--) {
+                const b = this.beacons[i];
+                b.t += dt;
+                b.y += b.vy * dt;
+                if (b.t >= b.max) this.beacons.splice(i, 1);
             }
         }
         draw(ctx, reducedMotion) {
@@ -1516,7 +1525,15 @@
             const cx = w * 0.5;
             const R = Math.round(w * 0.62);
             const cy = R + 12;
-            const lightTilt = (this.pointerX - 0.5) * 0.35;
+
+            // Real UTC solar angle mapped to Surat, India (IST = UTC + 5.5)
+            const now = new Date();
+            const istHours = ((now.getUTCHours() + now.getUTCMinutes() / 60 + 5.5) % 24 + 24) % 24;
+            const solarAngle = ((istHours - 12) / 12) * Math.PI;
+            const lightTilt = (this.pointerX - 0.5) * 0.45;
+            const sunDirX = -Math.sin(solarAngle) * 0.68 + lightTilt;
+            const sunDirY = -0.44;
+            const sunDirZ = Math.cos(solarAngle) * 0.58;
 
             for (let y = 0; y < h; y++) {
                 const dy = y - cy;
@@ -1543,9 +1560,10 @@
                             Math.sin(lon * 7.2 + lat * 5.1) * 0.18;
                         const isLand = continentNoise > 0.16;
 
-                        const sun = clamp(nx * (0.48 + lightTilt) - ny * 0.52 + nz * 0.46, 0, 1);
-                        const limb = Math.pow(1 - nz, 2.2) * 0.45;
-                        const lum = clamp((sun * 0.85 + limb) * bottomFade, 0, 1);
+                        const sunRaw = nx * sunDirX + ny * sunDirY + nz * sunDirZ;
+                        const sun = clamp(sunRaw * 0.85 + 0.24, 0.08, 1);
+                        const limb = Math.pow(1 - nz, 2.2) * 0.48;
+                        const lum = clamp((sun * 0.82 + limb) * bottomFade, 0, 1);
 
                         const level = lum * 3.85;
                         const step = Math.floor(level) + (level - Math.floor(level) > thresh ? 1 : 0);
@@ -1606,6 +1624,16 @@
                     const pxX = Math.round(cx + Math.sin(ang) * rad);
                     const pxY = Math.round(14 - Math.cos(ang) * (rad * 0.45));
                     if (pxY >= 1 && pxY < h) px(ctx, pxX, pxY, col);
+                }
+            }
+
+            for (const b of this.beacons) {
+                const bt = b.t / b.max;
+                const bx = Math.round(b.x);
+                const by = Math.round(b.y);
+                if (by >= 0 && by < h) {
+                    px(ctx, bx, by, bt < 0.5 ? "#fafafa" : "#54a2ff");
+                    if (by + 2 < h) px(ctx, bx, by + 2, "#3b82f6");
                 }
             }
 
