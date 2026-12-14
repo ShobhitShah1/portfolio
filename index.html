@@ -27,9 +27,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap">
-    <link rel="stylesheet" href="styles.css?v=7">
-    <script src="pixel-rocket.js?v=7" defer></script>
-    <script src="app.js?v=7" defer></script>
+    <script>if (localStorage.getItem("portfolio-theme") === "light") document.documentElement.dataset.theme = "light";</script>
+    <link rel="stylesheet" href="styles.css?v=9">
+    <script src="pixel-rocket.js?v=9" defer></script>
+    <script src="app.js?v=9" defer></script>
 </head>
 <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -65,7 +66,7 @@
                     <img src="store-assets/shobhit-avatar.webp" alt="Shobhit Shah" width="30" height="30">
                     <span class="identity-name">Shobhit Shah</span>
                     <span class="identity-dot" aria-hidden="true"></span>
-                    <span class="identity-location">Surat, India<span class="identity-time" id="local-time" aria-label="Local time in Surat"></span></span>
+                    <span class="identity-location" tabindex="0" aria-describedby="tz-tip">Surat, India<span class="identity-time" id="local-time" aria-label="Local time in Surat"></span><span class="tz-tip" id="tz-tip" role="tooltip"></span></span>
                     <span class="availability"><span aria-hidden="true"></span> Open to work</span>
                 </div>
                 <h1 id="intro-title">I build mobile apps with <span class="ai-aura" data-text="AI">AI</span> <span class="headline-stack">(React Native / Expo)</span></h1>

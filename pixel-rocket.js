@@ -50,6 +50,7 @@
     ];
 
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const isLightTheme = () => document.documentElement.dataset.theme === "light";
     const lerp = (a, b, t) => a + (b - a) * t;
     const easeOut = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
     const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -723,7 +724,12 @@
                         const step = Math.floor(level) + (level - Math.floor(level) > thresh ? 1 : 0);
 
                         if (step === 1) {
-                            r = 28; g = 42; b = 74; a = 255;
+                            if (isLightTheme()) {
+                                r = 30; g = 58; b = 138;
+                            } else {
+                                r = 28; g = 42; b = 74;
+                            }
+                            a = 255;
                         } else if (step === 2) {
                             r = Math.round(lerp(42, 74, warmShift));
                             g = Math.round(lerp(82, 76, warmShift));
@@ -854,11 +860,15 @@
         }
         draw(ctx, clear = false) {
             if (clear) ctx.clearRect(0, 0, this.w, this.h);
+            const light = isLightTheme();
             for (const m of this.motes) {
                 const shimmer = Math.sin(this.time * m.freq * 1.4 + m.phase);
                 const x = Math.round(m.u * this.w);
                 const y = Math.round(m.v * this.h);
-                px(ctx, x, y, shimmer > 0.15 ? m.brightColor : m.dimColor, m.size, m.size);
+                const col = light
+                    ? (shimmer > 0.15 ? "#2563eb" : "#94a3b8")
+                    : (shimmer > 0.15 ? m.brightColor : m.dimColor);
+                px(ctx, x, y, col, m.size, m.size);
             }
         }
     }
@@ -920,6 +930,20 @@
             this.sparksFired = false;
             this.deployFired = false;
             this.completed = false;
+            this.pointerX = -1;
+            this.pointerY = -1;
+            this.pointerActive = false;
+            this.constellationAlpha = 0;
+        }
+        setPointer(canvasX, canvasY) {
+            this.pointerX = canvasX;
+            this.pointerY = canvasY;
+            this.pointerActive = true;
+        }
+        clearPointer() {
+            this.pointerActive = false;
+            this.pointerX = -1;
+            this.pointerY = -1;
         }
         resize(w, h) {
             this.w = Math.max(240, Math.round(w));
@@ -1313,17 +1337,57 @@
             }
 
             this.clouds.update(dt);
+            const targetAlpha = this.pointerActive && !reducedMotion ? 1 : 0;
+            const rate = targetAlpha ? 12 : 16;
+            this.constellationAlpha += (targetAlpha - this.constellationAlpha) * Math.min(1, dt * rate);
+            if (!this.pointerActive && this.constellationAlpha < 0.02) this.constellationAlpha = 0;
         }
         draw(ctx, reducedMotion) {
             ctx.clearRect(0, 0, this.w, this.h);
             this.dust.draw(ctx, false);
 
-            // Clip rockets/plumes to the left & right side margins so they never bleed into the transparent top banner
+            // Clip rockets/plumes & constellations to the left & right side margins
             ctx.save();
             ctx.beginPath();
             ctx.rect(0, 0, this.leftW, this.h);
             ctx.rect(this.rightX, 0, this.w - this.rightX, this.h);
             ctx.clip();
+
+            // Interactive side-sky star constellation lines near cursor
+            const onMargin = this.pointerX >= 0 && (this.pointerX < this.leftW || this.pointerX > this.rightX);
+            if (this.constellationAlpha > 0.04 && onMargin && !reducedMotion) {
+                const inLeft = this.pointerX < this.leftW;
+                const nearest = [];
+                for (const m of this.dust.motes) {
+                    const sx = m.u * this.w;
+                    if (inLeft ? sx >= this.leftW : sx <= this.rightX) continue;
+                    const sy = m.v * this.h;
+                    const d2 = (sx - this.pointerX) ** 2 + (sy - this.pointerY) ** 2;
+                    if (d2 < 7800) nearest.push({ sx, sy, d2 });
+                }
+                nearest.sort((a, b) => a.d2 - b.d2);
+                const picks = nearest.slice(0, 3);
+                if (picks.length > 0) {
+                    const light = isLightTheme();
+                    ctx.save();
+                    ctx.globalAlpha = 0.28 * this.constellationAlpha;
+                    ctx.strokeStyle = light ? "#2563eb" : "#6ea8fe";
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([2, 3]);
+                    ctx.beginPath();
+                    for (const pt of picks) {
+                        ctx.moveTo(Math.round(this.pointerX), Math.round(this.pointerY));
+                        ctx.lineTo(Math.round(pt.sx), Math.round(pt.sy));
+                    }
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.globalAlpha = 0.65 * this.constellationAlpha;
+                    for (const pt of picks) {
+                        drawPlusStar(ctx, pt.sx, pt.sy, light ? "#2563eb" : "#a8cfff", !light);
+                    }
+                    ctx.restore();
+                }
+            }
 
             const m = this._metrics();
             const p = reducedMotion ? 1.0 : this.phaseTime / this.duration;
@@ -1576,6 +1640,8 @@
                                 else if (step === 3) { r = 56; g = 116; b = 206; }
                                 else { r = 112; g = 176; b = 248; }
                             }
+                        } else if (isLightTheme()) {
+                            r = 214; g = 222; b = 236; a = 255;
                         } else {
                             r = 10; g = 10; b = 10; a = 255;
                         }

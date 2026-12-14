@@ -100,6 +100,28 @@ if (window.PixelRocket) {
             window.addEventListener("resize", syncStage, { passive: true });
         }
 
+        const clearMarginConstellation = () => stage.clearPointer();
+
+        const handleMarginPointer = (event) => {
+            if (!pointerMotion.matches || event.pointerType === "touch") {
+                stage.clearPointer();
+                return;
+            }
+            if (shell) {
+                const sb = shell.getBoundingClientRect();
+                if (event.clientX >= sb.left && event.clientX <= sb.right) {
+                    stage.clearPointer();
+                    return;
+                }
+            }
+            stage.setPointer(event.clientX / 2, event.clientY / 2);
+        };
+
+        window.addEventListener("pointermove", handleMarginPointer, { passive: true });
+        document.addEventListener("pointerleave", clearMarginConstellation);
+        window.addEventListener("blur", clearMarginConstellation);
+        if (shell) shell.addEventListener("pointerenter", clearMarginConstellation);
+
         if (leftSky) {
             leftSky.addEventListener("click", (event) => {
                 if (reduceMotionQuery.matches) return;
@@ -475,11 +497,12 @@ if (hoverPointer.matches && workSection && projectRows.length > 0) {
     }, { passive: true });
 }
 
-// Live Surat Time (IST · Asia/Kolkata)
+// Live Surat Time (IST · Asia/Kolkata) + Visitor Offset Tooltip
 const initSuratClock = () => {
     const headerClock = document.querySelector("#local-time");
     const footerClock = document.querySelector("#footer-local-time");
-    if (!headerClock && !footerClock) return;
+    const tzTip = document.querySelector("#tz-tip");
+    if (!headerClock && !footerClock && !tzTip) return;
 
     const formatter = new Intl.DateTimeFormat("en-GB", {
         timeZone: "Asia/Kolkata",
@@ -488,14 +511,39 @@ const initSuratClock = () => {
         hour12: false,
     });
 
+    const formatOffsetDiff = () => {
+        const now = new Date();
+        const visitorOffsetMin = -now.getTimezoneOffset();
+        const diffMin = 330 - visitorOffsetMin; // IST is UTC+5:30 (+330m)
+        if (diffMin === 0) return "UTC+5:30 · Same time as you";
+        const absMin = Math.abs(diffMin);
+        const h = Math.floor(absMin / 60);
+        const m = absMin % 60;
+        const delta = m ? `${h}h ${m}m` : `${h}h`;
+        return `UTC+5:30 · ${delta} ${diffMin > 0 ? "ahead of" : "behind"} you`;
+    };
+
     const renderTime = () => {
         const label = `${formatter.format(new Date())} IST`;
         if (headerClock) headerClock.textContent = label;
         if (footerClock) footerClock.textContent = label;
+        if (tzTip) tzTip.textContent = formatOffsetDiff();
     };
 
     renderTime();
     setInterval(renderTime, 15000);
+};
+
+// Keyboard-Only Newsprint Light / Pixel Dark Theme Toggle
+const togglePortfolioTheme = () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    if (next === "light") document.documentElement.dataset.theme = "light";
+    else delete document.documentElement.dataset.theme;
+    try {
+        localStorage.setItem("portfolio-theme", next);
+    } catch {
+        // Storage may be disabled in private browsing
+    }
 };
 
 // Collapsible Work Folders (matches editorial folder rhythm)
@@ -548,6 +596,13 @@ const initCommandPalette = () => {
         },
         {
             group: "Actions",
+            title: "Toggle theme",
+            sub: "Switch Newsprint Light / Pixel Dark",
+            hint: "T",
+            run: togglePortfolioTheme,
+        },
+        {
+            group: "Actions",
             title: "Open GitHub",
             sub: "@ShobhitShah1",
             hint: "Link ↗",
@@ -571,13 +626,32 @@ const initCommandPalette = () => {
         const appUrl = secondary?.getAttribute("href");
         if (!name || !playUrl) continue;
 
-        items.push({
-            group: "Apps",
-            title: name,
-            sub: desc,
-            hint: appUrl ? "Play + iOS ↗" : "Google Play ↗",
-            run: () => window.open(playUrl, "_blank", "noopener"),
-        });
+        if (appUrl) {
+            items.push(
+                {
+                    group: "Apps",
+                    title: `${name} (Google Play)`,
+                    sub: desc,
+                    hint: "Android ↗",
+                    run: () => window.open(playUrl, "_blank", "noopener"),
+                },
+                {
+                    group: "Apps",
+                    title: `${name} (App Store)`,
+                    sub: desc,
+                    hint: "iOS ↗",
+                    run: () => window.open(appUrl, "_blank", "noopener"),
+                }
+            );
+        } else {
+            items.push({
+                group: "Apps",
+                title: name,
+                sub: desc,
+                hint: "Google Play ↗",
+                run: () => window.open(playUrl, "_blank", "noopener"),
+            });
+        }
     }
 
     const backdrop = document.createElement("div");
@@ -664,9 +738,12 @@ const initCommandPalette = () => {
     };
 
     const close = () => {
+        input.blur();
         backdrop.removeAttribute("data-open");
         backdrop.setAttribute("aria-hidden", "true");
-        if (returnFocusEl instanceof HTMLElement) returnFocusEl.focus();
+        if (returnFocusEl && returnFocusEl !== document.body && returnFocusEl instanceof HTMLElement) {
+            returnFocusEl.focus();
+        }
     };
 
     backdrop.addEventListener("click", (e) => {
@@ -709,9 +786,14 @@ const initCommandPalette = () => {
             e.preventDefault();
             if (backdrop.hasAttribute("data-open")) close();
             else open();
-        } else if (!editing && e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
-            e.preventDefault();
-            open();
+        } else if (!editing && !backdrop.hasAttribute("data-open") && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            if (e.key === "/") {
+                e.preventDefault();
+                open();
+            } else if (e.key.toLowerCase() === "t") {
+                e.preventDefault();
+                togglePortfolioTheme();
+            }
         }
     });
 };

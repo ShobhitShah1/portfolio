@@ -13,6 +13,7 @@
     --accent: #fafafa;
     --primary: #54a2ff;
     --available: #1cce79;
+    --cmdk-bg: #111113;
     --gutter: 24px;
     --shell-w: 720px;
     --duration-fast: 180ms;
@@ -21,6 +22,136 @@
     --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
     --script: "Caveat", "Segoe Print", "Bradley Hand", cursive;
     --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
+/* Tactile Newsprint Light Theme (toggled via T or Cmd+K) */
+html[data-theme="light"] {
+    color-scheme: light;
+    --background: #fafafa;
+    --paper: #fafafa;
+    --card: #f2f2ef;
+    --secondary: #e4e4e7;
+    --heading-band: rgba(24, 24, 27, 0.035);
+    --hover: rgba(24, 24, 27, 0.055);
+    --line: rgba(24, 24, 27, 0.12);
+    --line-strong: rgba(24, 24, 27, 0.22);
+    --text: #171717;
+    --muted: #52525b;
+    --accent: #171717;
+    --primary: #2563eb;
+    --available: #0f9f59;
+    --cmdk-bg: #ffffff;
+}
+
+html[data-theme="light"] .side-sky::before {
+    opacity: 0.24;
+    filter: invert(0.86);
+}
+
+html[data-theme="light"] .margin-note {
+    color: rgba(24, 24, 27, 0.56);
+}
+
+html[data-theme="light"] .margin-arrow {
+    color: rgba(24, 24, 27, 0.42);
+}
+
+html[data-theme="light"] .nav-pill {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(242, 242, 245, 0.94));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 0 0 1px rgba(24, 24, 27, 0.12),
+        0 2px 6px rgba(24, 24, 27, 0.08);
+}
+
+html[data-theme="light"] .nav-pill-accent {
+    background: linear-gradient(180deg, rgba(239, 246, 255, 0.96), rgba(219, 234, 254, 0.96));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        0 0 0 1px rgba(37, 99, 235, 0.26),
+        0 2px 6px rgba(37, 99, 235, 0.08);
+    color: var(--primary);
+}
+
+html[data-theme="light"] .headline-stack {
+    color: #3f3f46;
+}
+
+html[data-theme="light"] .ai-aura {
+    background-image: linear-gradient(
+        0deg,
+        #2563eb 0%,
+        #1d4ed8 18%,
+        #171717 34%,
+        #c2410c 50%,
+        #2563eb 68%,
+        #171717 85%,
+        #2563eb 100%
+    );
+}
+
+html[data-theme="light"] .orbital-map::before {
+    mix-blend-mode: normal;
+    background: radial-gradient(ellipse at 70% 33%, rgba(37, 99, 235, 0.1), transparent 68%);
+}
+
+html[data-theme="light"] .group-tag {
+    background: rgba(24, 24, 27, 0.075);
+}
+
+html[data-theme="light"] .project-group-btn:hover .group-tag {
+    background: rgba(24, 24, 27, 0.12);
+}
+
+html[data-theme="light"] .contact-cell::before {
+    background-image:
+        repeating-linear-gradient(45deg, rgba(24, 24, 27, 0.03) 0 1px, transparent 1px 11px),
+        repeating-linear-gradient(-45deg, rgba(24, 24, 27, 0.03) 0 1px, transparent 1px 11px);
+}
+
+html[data-theme="light"] .contact-cell:hover {
+    background: rgba(24, 24, 27, 0.03);
+}
+
+html[data-theme="light"] .copy-button:hover {
+    background: rgba(24, 24, 27, 0.07);
+}
+
+html[data-theme="light"] .action:hover {
+    background: #d4d4d8;
+    border-color: rgba(24, 24, 27, 0.28);
+}
+
+html[data-theme="light"] .action-primary:hover {
+    background: #27272a;
+}
+
+html[data-theme="light"] .store-preview {
+    filter:
+        drop-shadow(0 16px 28px rgba(24, 24, 27, 0.16))
+        drop-shadow(1px 2px 0 rgba(24, 24, 27, 0.1));
+}
+
+html[data-theme="light"] .sp-media {
+    background: rgba(24, 24, 27, 0.06);
+}
+
+html[data-theme="light"] .sp-media-grain {
+    mix-blend-mode: multiply;
+    opacity: 0.07;
+}
+
+html[data-theme="light"] .cmdk-backdrop {
+    background: rgba(24, 24, 27, 0.28);
+}
+
+html[data-theme="light"] .cmdk-dialog {
+    box-shadow: 0 24px 56px rgba(24, 24, 27, 0.22);
+}
+
+html[data-theme="light"] .cmdk-item[data-active],
+html[data-theme="light"] .cmdk-item:hover {
+    background: rgba(24, 24, 27, 0.06);
 }
 
 * { box-sizing: border-box; }
@@ -303,11 +434,15 @@ button { font: inherit; }
 }
 
 .intro {
+    position: relative;
+    z-index: 4;
     padding: 8px var(--gutter) 26px;
     background: var(--paper);
 }
 
 .identity {
+    position: relative;
+    z-index: 10;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -342,8 +477,43 @@ button { font: inherit; }
 }
 
 .identity-location {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
     line-height: 1;
+    cursor: default;
     transition: color var(--duration-base) var(--ease-out);
+}
+
+.tz-tip {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 8px);
+    z-index: 30;
+    padding: 6px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--cmdk-bg);
+    color: var(--text);
+    font: 10.5px/1.2 var(--mono);
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translateY(-3px) scale(0.97);
+    transition:
+        opacity 150ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.identity-location:hover .tz-tip,
+.identity-location:focus-visible .tz-tip {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.tz-tip:empty {
+    display: none;
 }
 
 .identity-time,
@@ -479,7 +649,7 @@ h1 {
     height: 14px;
     border-block: 1px dashed var(--line);
     background:
-        radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 5px 5px,
+        radial-gradient(rgba(161, 161, 161, 0.14) 1px, transparent 1px) 0 0 / 5px 5px,
         var(--background);
 }
 
@@ -1071,7 +1241,8 @@ h1 {
 }
 
 .github-icon {
-    color: #e4e4e7;
+    color: var(--text);
+    opacity: 0.88;
 }
 
 /* Creative Interactive Editorial + Dithered Earth Footer */
@@ -1322,7 +1493,7 @@ h1 {
     overflow: hidden;
     border: 1px solid var(--line-strong);
     border-radius: 10px;
-    background: #111113;
+    background: var(--cmdk-bg);
     box-shadow: 0 28px 64px rgba(0, 0, 0, 0.86);
     transform: scale(0.97) translateY(-6px);
     transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
