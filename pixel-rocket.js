@@ -53,7 +53,6 @@
     const lerp = (a, b, t) => a + (b - a) * t;
     const easeOut = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
     const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    const easeInQuad = (t) => clamp(t, 0, 1) * clamp(t, 0, 1);
 
     function px(ctx, x, y, color, w = 1, h = 1) {
         ctx.fillStyle = color;
@@ -870,10 +869,6 @@
     function smoothstep(edge0, edge1, x) {
         const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
         return t * t * (3 - 2 * t);
-    }
-
-    function easeInOutCubic(t) {
-        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     }
 
     function easeInOutSine(t) {
