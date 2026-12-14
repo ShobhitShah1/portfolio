@@ -28,9 +28,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap">
     <script>if (localStorage.getItem("portfolio-theme") === "light") document.documentElement.dataset.theme = "light";</script>
-    <link rel="stylesheet" href="styles.css?v=11">
-    <script src="pixel-rocket.js?v=11" defer></script>
-    <script src="app.js?v=11" defer></script>
+    <link rel="stylesheet" href="styles.css?v=13">
+    <script src="pixel-rocket.js?v=13" defer></script>
+    <script src="app.js?v=13" defer></script>
 </head>
 <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -39,7 +39,6 @@
     <div class="side-sky side-sky-right" aria-hidden="true"></div>
 
     <div class="shell">
-        <span class="descent-probe" aria-hidden="true"></span>
         <header class="header">
             <nav class="nav-pills header-cluster" aria-label="Primary">
                 <a class="nav-pill nav-pill-accent" href="#work">Work</a>
@@ -331,7 +330,7 @@
                     <span class="section-meta">Surat, India</span>
                 </div>
                 <div class="contact-grid">
-                    <div class="contact-cell">
+                    <div class="contact-cell contact-cell-email">
                         <a class="contact-link profile-link email-link" href="mailto:shobhitshah094@gmail.com">
                             <span class="profile-icon utility-icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
@@ -341,7 +340,10 @@
                             </span>
                             <span class="profile-copy">
                                 <strong>Email</strong>
-                                <span class="contact-detail">shobhitshah094@gmail.com</span>
+                                <span class="contact-detail email-swap">
+                                    <span class="email-addr">shobhitshah094@gmail.com</span>
+                                    <span class="email-done" aria-hidden="true">Copied to clipboard</span>
+                                </span>
                             </span>
                         </a>
                         <button class="copy-button" type="button" hidden aria-label="Copy email address" title="Copy email">

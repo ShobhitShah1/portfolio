@@ -943,6 +943,7 @@ h1 {
     width: 36px;
     height: 36px;
     display: block;
+    transition: transform 180ms var(--ease-out);
 }
 
 .experience h3 { font-size: 14.5px; font-weight: 600; }
@@ -1121,20 +1122,65 @@ h1 {
 .copy-button:active { transform: scale(0.92); }
 
 .copy-svg {
+    position: absolute;
     width: 15px;
     height: 15px;
     display: block;
+    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
 }
 
-.copy-svg-done { display: none; }
+.copy-svg-idle {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.copy-svg-done {
+    opacity: 0;
+    transform: scale(0.74);
+}
 
 .copy-button[data-copied] {
     opacity: 1;
     color: var(--available);
 }
 
-.copy-button[data-copied] .copy-svg-idle { display: none; }
-.copy-button[data-copied] .copy-svg-done { display: block; }
+.copy-button[data-copied] .copy-svg-idle {
+    opacity: 0;
+    transform: scale(0.74);
+}
+
+.copy-button[data-copied] .copy-svg-done {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.email-swap {
+    display: grid;
+}
+
+.email-addr,
+.email-done {
+    grid-area: 1 / 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+
+.email-done {
+    color: var(--available);
+    opacity: 0;
+    transform: translateY(3px);
+}
+
+.contact-cell-email[data-copied] .email-addr {
+    opacity: 0;
+    transform: translateY(-3px);
+}
+
+.contact-cell-email[data-copied] .email-done {
+    opacity: 1;
+    transform: translateY(0);
+}
 
 @media (hover: hover) and (pointer: fine) {
     .nav-pill:hover {
@@ -1197,6 +1243,9 @@ h1 {
         transform: translateY(-2px);
     }
 
+    .experience:hover .experience-badge svg { transform: translateY(-2px) rotate(-6deg); }
+    .contact-cell:hover .profile-icon .cat-icon { transform: rotate(6deg); }
+
     .action:hover {
         border-color: rgba(255, 255, 255, 0.22);
         background: rgba(39, 39, 42, 0.8);
@@ -1223,36 +1272,8 @@ h1 {
     .intro-links { animation-delay: 155ms; }
 }
 
-/* Orbital descent probe gliding down .shell right rail */
-.descent-probe {
-    position: absolute;
-    right: -3px;
-    top: 0;
-    z-index: 6;
-    width: 5px;
-    height: 5px;
-    border-radius: 1px;
-    background: var(--text);
-    box-shadow: 0 0 8px var(--primary);
-    pointer-events: none;
-    will-change: transform;
-    opacity: 0.85;
-}
-
-.descent-probe::before {
-    content: "";
-    position: absolute;
-    left: 2px;
-    bottom: 5px;
-    width: 1px;
-    height: 22px;
-    background: linear-gradient(to top, var(--primary), transparent);
-    opacity: 0.55;
-}
-
 @media (max-width: 580px) {
     :root { --gutter: 16px; }
-    .descent-probe { display: none; }
     .shell { width: min(100% - 16px, var(--shell-w)); }
     .header { padding-inline: 12px; }
     .header-cluster:last-child .nav-pill:first-child span { display: none; }
@@ -1273,6 +1294,7 @@ h1 {
     .ai-aura { animation: none; background-position: 0% 25%; }
     .nav-pill:hover, .nav-pill:active, .action:hover, .action:active,
     .contact-cell:active, .project-group-btn:hover .group-folder, .project-group-btn:hover .group-tag,
+    .experience:hover .experience-badge svg, .contact-cell:hover .profile-icon .cat-icon,
     .identity img:hover, a:hover .arrow, .project-link:hover > img,
     .project-link:active > img, .project-link:hover:active > img,
     .store-link:hover .store-icon, .project-link:hover .store-icon,
@@ -1315,6 +1337,7 @@ h1 {
 .profile-icon .cat-icon {
     width: 18px;
     height: 18px;
+    transition: transform 180ms var(--ease-out);
 }
 
 .linkedin-icon,

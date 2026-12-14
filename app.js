@@ -1,6 +1,7 @@
 const copyButton = document.querySelector(".copy-button");
 const copyStatus = document.querySelector("#copy-status");
 const emailLink = document.querySelector(".email-link");
+const emailCell = document.querySelector(".contact-cell-email");
 let resetCopyLabel;
 
 if (navigator.clipboard?.writeText && copyButton && emailLink) {
@@ -10,15 +11,18 @@ if (navigator.clipboard?.writeText && copyButton && emailLink) {
         try {
             await navigator.clipboard.writeText(emailLink.getAttribute("href").slice("mailto:".length));
             copyButton.setAttribute("data-copied", "");
+            if (emailCell) emailCell.setAttribute("data-copied", "");
             if (copyStatus) copyStatus.textContent = "Email address copied.";
         } catch {
             copyButton.removeAttribute("data-copied");
+            if (emailCell) emailCell.removeAttribute("data-copied");
             if (copyStatus) copyStatus.textContent = "Could not copy the email address.";
         }
 
         clearTimeout(resetCopyLabel);
         resetCopyLabel = setTimeout(() => {
             copyButton.removeAttribute("data-copied");
+            if (emailCell) emailCell.removeAttribute("data-copied");
             if (copyStatus) copyStatus.textContent = "";
         }, 2300);
     });
@@ -798,29 +802,6 @@ const initCommandPalette = () => {
     });
 };
 
-// Scroll-synced orbital probe along right .shell border rail
-const initDescentProbe = () => {
-    const probe = document.querySelector(".descent-probe");
-    if (!probe || !shell) return;
-
-    let raf = 0;
-    const update = () => {
-        raf = 0;
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const p = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-        const maxY = Math.max(0, shell.offsetHeight - 8);
-        probe.style.transform = `translate3d(0, ${Math.round(p * maxY)}px, 0)`;
-    };
-
-    const schedule = () => {
-        if (!raf) raf = requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
-};
-
 // Dynamic browser tab title on leave + return
 const initTabTitle = () => {
     const baseTitle = document.title;
@@ -829,8 +810,56 @@ const initTabTitle = () => {
     });
 };
 
+// Scroll-synced active header pill (Work / Experience / Contact)
+const initNavScrollSpy = () => {
+    const navLinks = Array.from(document.querySelectorAll(".nav-pills .nav-pill[href^='#']"));
+    const sections = navLinks
+        .map((a) => ({ link: a, el: document.querySelector(a.getAttribute("href")) }))
+        .filter((pair) => pair.el);
+    if (sections.length === 0) return;
+
+    const setActive = (targetEl) => {
+        for (const { link, el } of sections) {
+            if (el === targetEl) link.classList.add("nav-pill-accent");
+            else link.classList.remove("nav-pill-accent");
+        }
+    };
+
+    const syncFromScroll = () => {
+        const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
+        if (atBottom) {
+            setActive(sections[sections.length - 1].el);
+            return;
+        }
+        const marker = window.innerHeight * 0.34;
+        let current = sections[0].el;
+        for (const { el } of sections) {
+            if (el.getBoundingClientRect().top <= marker) current = el;
+        }
+        setActive(current);
+    };
+
+    for (const { link, el } of sections) {
+        link.addEventListener("click", () => setActive(el));
+    }
+
+    let raf = 0;
+    const schedule = () => {
+        if (!raf) {
+            raf = requestAnimationFrame(() => {
+                raf = 0;
+                syncFromScroll();
+            });
+        }
+    };
+
+    syncFromScroll();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+};
+
 initSuratClock();
 initWorkFolders();
 initCommandPalette();
-initDescentProbe();
+initNavScrollSpy();
 initTabTitle();
