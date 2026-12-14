@@ -170,7 +170,7 @@ if (window.PixelRocket) {
     }
 }
 
-// Hover Play Store / App Store fanned showcase anchored near cursor
+// Hover Store Preview (Torn-Paper Zine Cutout + Spring Cursor Follow + Real Store Screenshots)
 const hoverPointer = matchMedia("(hover: hover) and (pointer: fine)");
 const workSection = document.querySelector("#work");
 const projectRows = document.querySelectorAll("#work .project");
@@ -180,112 +180,168 @@ if (hoverPointer.matches && workSection && projectRows.length > 0) {
         play: {
             "app.anything.mobile": {
                 name: "Anything",
-                sub: "4.6 ★ · 50+ · Productivity",
+                dev: "Shobhit Shah",
+                k1: "Rating", v1: "4.6 ★",
+                k2: "Installs", v2: "50+",
+                k3: "Category", v3: "Productivity",
                 shots: ["store-assets/shots/play-anything-1.webp", "store-assets/shots/play-anything-2.webp", "store-assets/shots/play-anything-3.webp"],
             },
             "com.holdmint": {
                 name: "EverySpend",
-                sub: "Finance · 50+ · Free",
+                dev: "Shobhit Shah",
+                k1: "Price", v1: "Free",
+                k2: "Installs", v2: "50+",
+                k3: "Category", v3: "Finance",
                 shots: ["store-assets/shots/play-everyspend-1.webp", "store-assets/shots/play-everyspend-2.webp", "store-assets/shots/play-everyspend-3.webp"],
             },
             "com.championspirit.app": {
                 name: "Champion Spirit",
-                sub: "Fitness · 100+ · Free",
+                dev: "Champion Spirit",
+                k1: "Price", v1: "Free",
+                k2: "Installs", v2: "100+",
+                k3: "Category", v3: "Fitness",
                 shots: ["store-assets/shots/play-championspirit-1.webp", "store-assets/shots/play-championspirit-2.webp", "store-assets/shots/play-championspirit-3.webp"],
             },
             "com.vinea": {
                 name: "Vinea",
-                sub: "Fitness · 50+ · Free",
+                dev: "Vinea.Pro",
+                k1: "Price", v1: "Free",
+                k2: "Installs", v2: "50+",
+                k3: "Category", v3: "Fitness",
                 shots: ["store-assets/shots/play-vinea-1.webp", "store-assets/shots/play-vinea-2.webp", "store-assets/shots/play-vinea-3.webp"],
             },
             "com.taskwave.dailysync": {
                 name: "DailySync",
-                sub: "4.7 ★ · 50+ · Productivity",
+                dev: "5x.com",
+                k1: "Rating", v1: "4.7 ★",
+                k2: "Installs", v2: "50+",
+                k3: "Category", v3: "Productivity",
                 shots: ["store-assets/shots/play-dailysync-1.webp", "store-assets/shots/play-dailysync-2.webp", "store-assets/shots/play-dailysync-3.webp"],
             },
             "com.gigglam": {
                 name: "Photo Gigglam",
-                sub: "4.2 ★ · Art & Design",
+                dev: "5x.com",
+                k1: "Rating", v1: "4.2 ★",
+                k2: "Installs", v2: "10+",
+                k3: "Category", v3: "Art & Design",
                 shots: ["store-assets/shots/play-gigglam-1.webp", "store-assets/shots/play-gigglam-2.webp", "store-assets/shots/play-gigglam-3.webp"],
             },
             "com.photomontage.app": {
                 name: "Photomontage",
-                sub: "4.1 ★ · 50+ · Art & Design",
+                dev: "5x.com",
+                k1: "Rating", v1: "4.1 ★",
+                k2: "Installs", v2: "50+",
+                k3: "Category", v3: "Art & Design",
                 shots: ["store-assets/shots/play-photomontage-1.webp", "store-assets/shots/play-photomontage-2.webp", "store-assets/shots/play-photomontage-3.webp"],
             },
             "com.architram": {
                 name: "ARDChitram",
-                sub: "4.5 ★ · 1K+ · Art & Design",
-                shots: ["store-assets/shots/play-architram-1.webp", "store-assets/shots/play-architram-2.webp", "store-assets/shots/play-architram-3.webp"],
+                dev: "5x.com",
+                k1: "Rating", v1: "4.5 ★",
+                k2: "Installs", v2: "1K+",
+                k3: "Category", v3: "Art & Design",
+                shots: ["store-assets/shots/play-architram-2.webp", "store-assets/shots/play-architram-3.webp", "store-assets/shots/play-architram-1.webp"],
             },
             "com.noiretv.app": {
                 name: "NoireTV",
-                sub: "4.5 ★ · Entertainment",
+                dev: "NoireTV Network",
+                k1: "Rating", v1: "4.5 ★",
+                k2: "Installs", v2: "10+",
+                k3: "Category", v3: "Entertainment",
                 shots: ["store-assets/shots/play-noiretv-1.webp", "store-assets/shots/play-noiretv-2.webp", "store-assets/shots/play-noiretv-3.webp"],
             },
             "com.roofpair": {
                 name: "RoofPair",
-                sub: "Business · 500+ · Free",
+                dev: "Roof Pair Dev",
+                k1: "Price", v1: "Free",
+                k2: "Installs", v2: "500+",
+                k3: "Category", v3: "Business",
                 shots: ["store-assets/shots/play-roofpair-1.webp", "store-assets/shots/play-roofpair-2.webp", "store-assets/shots/play-roofpair-3.webp"],
             },
             "com.fetan.giftcard": {
                 name: "Fetan Gift",
-                sub: "Lifestyle · 5K+ · Free",
+                dev: "Fetan Tech",
+                k1: "Price", v1: "Free",
+                k2: "Installs", v2: "5K+",
+                k3: "Category", v3: "Lifestyle",
                 shots: ["store-assets/shots/play-fetangift-1.webp", "store-assets/shots/play-fetangift-2.webp", "store-assets/shots/play-fetangift-3.webp"],
             },
         },
         app: {
             "id1315005130": {
                 name: "Champion Spirit",
-                sub: "v7.4.31 · Fitness · 4+",
+                dev: "CHAMPION SPIRIT",
+                k1: "Version", v1: "v7.4.31",
+                k2: "Age", v2: "4+",
+                k3: "Category", v3: "Fitness",
                 shots: ["store-assets/shots/app-championspirit-1.webp", "store-assets/shots/app-championspirit-2.webp", "store-assets/shots/app-championspirit-3.webp"],
             },
             "id6670586858": {
                 name: "Vinea.pro",
-                sub: "v3.2 · Fitness · 17+",
+                dev: "Vinea Inc.",
+                k1: "Version", v1: "v3.2",
+                k2: "Age", v2: "17+",
+                k3: "Category", v3: "Fitness",
                 shots: ["store-assets/shots/app-vinea-1.webp", "store-assets/shots/app-vinea-2.webp", "store-assets/shots/app-vinea-3.webp"],
             },
             "id6741769273": {
                 name: "RoofPair",
-                sub: "4.0 ★ · v1.8.8 · Business",
+                dev: "Roof Pair LLC",
+                k1: "Rating", v1: "4.0 ★",
+                k2: "Version", v2: "v1.8.8",
+                k3: "Category", v3: "Business",
                 shots: ["store-assets/shots/app-roofpair-1.webp", "store-assets/shots/app-roofpair-2.webp", "store-assets/shots/app-roofpair-3.webp"],
             },
             "id6447110594": {
                 name: "Fetan Gift",
-                sub: "4.5 ★ · v3.22 · Shopping",
+                dev: "Fetan Tech LLC",
+                k1: "Rating", v1: "4.5 ★",
+                k2: "Version", v2: "v3.22",
+                k3: "Category", v3: "Shopping",
                 shots: ["store-assets/shots/app-fetangift-1.webp", "store-assets/shots/app-fetangift-2.webp", "store-assets/shots/app-fetangift-3.webp"],
             },
         },
     };
 
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const preview = document.createElement("aside");
     preview.className = "store-preview";
     preview.setAttribute("aria-hidden", "true");
     preview.innerHTML = `
-        <img class="sp-ambient" src="" alt="">
-        <div class="sp-shots"></div>
-        <div class="sp-info">
-            <img class="sp-app-icon" src="" alt="" width="34" height="34">
-            <div class="sp-meta">
-                <strong class="sp-title"></strong>
-                <span class="sp-sub"></span>
+        <div class="sp-cutout">
+            <div class="sp-grain" aria-hidden="true"></div>
+            <div class="sp-media">
+                <div class="sp-shots"></div>
+                <div class="sp-media-grain" aria-hidden="true"></div>
             </div>
-            <span class="sp-cta">
-                <img class="sp-store-icon" src="store-assets/play-store.svg" alt="" width="12" height="12">
-                <span class="sp-cta-label">Install</span>
-            </span>
+            <div class="sp-caption">
+                <span class="sp-title"></span>
+                <span class="sp-store">
+                    <img class="sp-store-icon" src="store-assets/play-store.svg" alt="" width="11" height="11">
+                    <span class="sp-store-name">Google Play</span>
+                </span>
+            </div>
         </div>
     `;
     document.body.appendChild(preview);
 
     const els = {
-        ambient: preview.querySelector(".sp-ambient"),
         shots: preview.querySelector(".sp-shots"),
-        appIcon: preview.querySelector(".sp-app-icon"),
         title: preview.querySelector(".sp-title"),
-        sub: preview.querySelector(".sp-sub"),
         storeIcon: preview.querySelector(".sp-store-icon"),
-        ctaLabel: preview.querySelector(".sp-cta-label"),
+        storeName: preview.querySelector(".sp-store-name"),
+    };
+
+    const spring = {
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        tx: 0,
+        ty: 0,
+        initialized: false,
+        rafId: 0,
+        lastTime: 0,
     };
 
     let hideTimer = null;
@@ -300,39 +356,75 @@ if (hoverPointer.matches && workSection && projectRows.length > 0) {
         return m ? `id${m[1]}` : "App Store";
     };
 
-    const positionAtCursor = (clientX, clientY, anchorEl) => {
-        const cardW = 284;
-        const cardH = preview.offsetHeight || 242;
-        const pad = 12;
-        const offset = 18;
+    const applyTransform = () => {
+        preview.style.transform = `translate3d(${spring.x.toFixed(1)}px, ${spring.y.toFixed(1)}px, 0)`;
+    };
 
-        let cx = clientX;
-        let cy = clientY;
-        if (typeof cx !== "number" || typeof cy !== "number") {
+    const tickSpring = (now) => {
+        const dt = Math.min(0.05, Math.max(0.001, (now - spring.lastTime) / 1000));
+        spring.lastTime = now;
+        const ax = (-260 * (spring.x - spring.tx) - 26 * spring.vx) / 0.6;
+        const ay = (-260 * (spring.y - spring.ty) - 26 * spring.vy) / 0.6;
+        spring.vx += ax * dt;
+        spring.vy += ay * dt;
+        spring.x += spring.vx * dt;
+        spring.y += spring.vy * dt;
+        applyTransform();
+
+        const settled =
+            Math.abs(spring.x - spring.tx) < 0.25 &&
+            Math.abs(spring.y - spring.ty) < 0.25 &&
+            Math.abs(spring.vx) < 0.5 &&
+            Math.abs(spring.vy) < 0.5;
+
+        if (settled) {
+            spring.x = spring.tx;
+            spring.y = spring.ty;
+            spring.vx = 0;
+            spring.vy = 0;
+            applyTransform();
+            spring.rafId = 0;
+        } else {
+            spring.rafId = requestAnimationFrame(tickSpring);
+        }
+    };
+
+    const moveTarget = (tx, ty, snap = false) => {
+        spring.tx = tx;
+        spring.ty = ty;
+        if (snap || !spring.initialized || reducedMotion.matches) {
+            cancelAnimationFrame(spring.rafId);
+            spring.rafId = 0;
+            spring.x = tx;
+            spring.y = ty;
+            spring.vx = 0;
+            spring.vy = 0;
+            spring.initialized = true;
+            applyTransform();
+            return;
+        }
+        if (!spring.rafId) {
+            spring.lastTime = performance.now();
+            spring.rafId = requestAnimationFrame(tickSpring);
+        }
+    };
+
+    const getCursorTarget = (clientX, clientY, anchorEl) => {
+        const cardW = 300;
+        const cardH = preview.offsetHeight || 220;
+        if (typeof clientX !== "number" || typeof clientY !== "number") {
             const r = anchorEl.getBoundingClientRect();
-            cx = r.left + r.width * 0.5;
-            cy = r.top + r.height * 0.5;
+            const flipX = r.right > window.innerWidth - cardW - 48;
+            return {
+                x: Math.round(flipX ? r.left - cardW - 16 : r.right + 16),
+                y: Math.round(Math.max(16, Math.min(r.top, window.innerHeight - cardH - 24))),
+            };
         }
-
-        let x = cx + offset;
-        let originX = "left";
-        if (x + cardW + pad > window.innerWidth) {
-            x = cx - cardW - offset;
-            originX = "right";
-        }
-        x = Math.round(Math.max(pad, Math.min(window.innerWidth - cardW - pad, x)));
-
-        let y = cy - cardH - offset;
-        let originY = "bottom";
-        if (y < pad) {
-            y = cy + offset;
-            originY = "top";
-        }
-        y = Math.round(Math.max(pad, Math.min(window.innerHeight - cardH - pad, y)));
-
-        preview.style.setProperty("--sp-x", `${x}px`);
-        preview.style.setProperty("--sp-y", `${y}px`);
-        preview.style.setProperty("--sp-origin", `${originY} ${originX}`);
+        const flipX = clientX > window.innerWidth - cardW - 48;
+        return {
+            x: Math.round(Math.max(16, clientX + (flipX ? -cardW - 24 : 24))),
+            y: Math.round(Math.max(16, Math.min(clientY - 110, window.innerHeight - cardH - 24))),
+        };
     };
 
     const showPreview = (row, anchorEl, clientX, clientY) => {
@@ -347,38 +439,44 @@ if (hoverPointer.matches && workSection && projectRows.length > 0) {
         const info = STORE_DATA[store]?.[storeId];
 
         const fallbackTitle = primary.querySelector(".project-text strong")?.textContent?.trim() || "";
-        const fallbackDesc = primary.querySelector(".project-text span")?.textContent?.trim() || "";
-        const iconSrc = primary.querySelector("img")?.getAttribute("src") || "";
         const key = `${store}:${storeId}`;
+        const opening = !preview.hasAttribute("data-open");
 
         if (key !== activeKey) {
             activeKey = key;
             preview.setAttribute("data-store", store);
-            els.ambient.src = iconSrc;
-            els.appIcon.src = iconSrc;
-            els.title.textContent = info?.name || fallbackTitle;
-            els.sub.textContent = info?.sub || fallbackDesc;
             els.storeIcon.src = store === "app" ? "store-assets/app-store.svg" : "store-assets/play-store.svg";
-            els.ctaLabel.textContent = store === "app" ? "GET" : "Install";
+            els.storeName.textContent = store === "app" ? "App Store" : "Google Play";
+            els.title.textContent = info?.name || fallbackTitle;
 
             const shots = info?.shots || [];
-            els.shots.innerHTML = shots.map((src) => `
-                <div class="sp-shot-wrap">
-                    <img class="sp-shot" src="${src}" alt="" decoding="async">
-                </div>
-            `).join("");
+            els.shots.innerHTML = "";
+            for (const src of shots) {
+                const img = document.createElement("img");
+                img.className = "sp-shot";
+                img.alt = "";
+                img.decoding = "async";
+                img.addEventListener("load", () => {
+                    if (img.naturalWidth > img.naturalHeight) img.setAttribute("data-landscape", "");
+                });
+                img.src = src;
+                if (img.complete && img.naturalWidth > img.naturalHeight) img.setAttribute("data-landscape", "");
+                els.shots.appendChild(img);
+            }
         }
 
-        positionAtCursor(clientX, clientY, targetLink);
+        const pos = getCursorTarget(clientX, clientY, targetLink);
+        moveTarget(pos.x, pos.y, opening);
         preview.setAttribute("data-open", "");
     };
 
-    const scheduleHide = () => {
+    const hidePreview = () => {
         clearTimeout(hideTimer);
+        preview.removeAttribute("data-open");
         hideTimer = setTimeout(() => {
-            preview.removeAttribute("data-open");
             activeKey = "";
-        }, 70);
+            spring.initialized = false;
+        }, 180);
     };
 
     for (const row of projectRows) {
@@ -399,11 +497,11 @@ if (hoverPointer.matches && workSection && projectRows.length > 0) {
                 if (hoverPointer.matches) showPreview(row, link);
             });
         }
-        row.addEventListener("pointerleave", scheduleHide);
-        row.addEventListener("focusout", scheduleHide);
+        row.addEventListener("pointerleave", hidePreview);
+        row.addEventListener("focusout", hidePreview);
     }
 
     window.addEventListener("scroll", () => {
-        if (preview.hasAttribute("data-open")) scheduleHide();
+        if (preview.hasAttribute("data-open")) hidePreview();
     }, { passive: true });
 }
