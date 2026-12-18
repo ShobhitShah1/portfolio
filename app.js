@@ -1,3 +1,6 @@
+const ASSET_BASE = document.documentElement.dataset.base || "";
+const assetUrl = (path) => `${ASSET_BASE}${path}`;
+
 const copyButton = document.querySelector(".copy-button");
 const copyStatus = document.querySelector("#copy-status");
 const emailLink = document.querySelector(".email-link");
@@ -312,7 +315,7 @@ if (hoverPointer.matches && workSection && projectRows.length > 0) {
             <div class="sp-caption">
                 <span class="sp-title"></span>
                 <span class="sp-store">
-                    <img class="sp-store-icon" src="store-assets/play-store.svg" alt="" width="11" height="11">
+                    <img class="sp-store-icon" src="${assetUrl("store-assets/play-store.svg")}" alt="" width="11" height="11">
                     <span class="sp-store-name">Google Play</span>
                 </span>
             </div>
@@ -440,7 +443,7 @@ if (hoverPointer.matches && workSection && projectRows.length > 0) {
         if (key !== activeKey) {
             activeKey = key;
             preview.setAttribute("data-store", store);
-            els.storeIcon.src = store === "app" ? "store-assets/app-store.svg" : "store-assets/play-store.svg";
+            els.storeIcon.src = assetUrl(store === "app" ? "store-assets/app-store.svg" : "store-assets/play-store.svg");
             els.storeName.textContent = store === "app" ? "App Store" : "Google Play";
             els.title.textContent = info?.name || fallbackTitle;
 
@@ -454,7 +457,7 @@ if (hoverPointer.matches && workSection && projectRows.length > 0) {
                 img.addEventListener("load", () => {
                     if (img.naturalWidth > img.naturalHeight) img.setAttribute("data-landscape", "");
                 });
-                img.src = src;
+                img.src = assetUrl(src);
                 if (img.complete && img.naturalWidth > img.naturalHeight) img.setAttribute("data-landscape", "");
                 els.shots.appendChild(img);
             }
@@ -503,13 +506,13 @@ if (hoverPointer.matches && workSection && projectRows.length > 0) {
     const preloadedShots = new Map();
     const preloadPreviewImages = () => {
         if (navigator.connection?.saveData) return;
-        const urls = ["store-assets/play-store.svg", "store-assets/app-store.svg"];
+        const urls = [assetUrl("store-assets/play-store.svg"), assetUrl("store-assets/app-store.svg")];
         for (const row of projectRows) {
             for (const link of row.querySelectorAll(".project-link, .store-link")) {
                 const href = link.getAttribute("href") || "";
                 const store = href.includes("apps.apple.com") ? "app" : "play";
                 const info = STORE_DATA[store]?.[extractStoreId(href, store)];
-                if (info?.shots) urls.push(...info.shots);
+                if (info?.shots) urls.push(...info.shots.map(assetUrl));
             }
         }
         const queue = [...new Set(urls)];
@@ -634,8 +637,15 @@ const initCommandPalette = () => {
             title: "Open Resume",
             sub: "ShobhitCV.pdf",
             hint: "PDF ↗",
-            run: () => window.open("ShobhitCV.pdf", "_blank", "noopener"),
+            run: () => window.open(assetUrl("ShobhitCV.pdf"), "_blank", "noopener"),
         },
+        ...(ASSET_BASE ? [{
+            group: "Actions",
+            title: "Visit Universal Labs",
+            sub: "Company website & studio showcase",
+            hint: "Home",
+            run: () => { window.location.href = ASSET_BASE; },
+        }] : []),
         {
             group: "Actions",
             title: "Launch orbital satellite",

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <!-- Satin architectural platinum gradient for the U monolith -->
+    <linearGradient id="ul-u-grad" x1="128" y1="96" x2="368" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAFAFA"/>
+      <stop offset="52%" stop-color="#D4D4D8"/>
+      <stop offset="100%" stop-color="#9A9BA4"/>
+    </linearGradient>
+
+    <!-- Crisp subtle edge highlight -->
+    <linearGradient id="ul-u-edge" x1="128" y1="96" x2="360" y2="396" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.48"/>
+    </linearGradient>
+
+    <!-- Bright crisp gradient for the Saturn orbital arc -->
+    <linearGradient id="ul-orbit-grad" x1="74" y1="350" x2="414" y2="146" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C4C5CE"/>
+      <stop offset="45%" stop-color="#F4F4F5"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+
+    <!-- Radiant white-platinum gradient for the AI 4-point spark -->
+    <radialGradient id="ul-spark-grad" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#F4F4F5"/>
+      <stop offset="100%" stop-color="#D4D4D8"/>
+    </radialGradient>
+
+    <!-- Negative-space mask so the Saturn orbit slices cleanly in front of the U -->
+    <mask id="ul-orbit-cutout">
+      <rect width="512" height="512" fill="white"/>
+      <path d="M 106 346 C 215 338, 342 258, 412 152"
+            stroke="black" stroke-width="40" stroke-linecap="round" fill="none"/>
+    </mask>
+  </defs>
+
+  <!-- Architectural U Monolith with negative-space orbital slice -->
+  <g mask="url(#ul-orbit-cutout)">
+    <path d="M 134 114 A 6 6 0 0 1 140 108 H 182 A 6 6 0 0 1 188 114 V 278 A 58 58 0 0 0 304 278 V 114 A 6 6 0 0 1 310 108 H 352 A 6 6 0 0 1 358 114 V 278 A 112 112 0 0 1 134 278 Z"
+          fill="url(#ul-u-grad)"/>
+    <path d="M 134.75 114 A 5.25 5.25 0 0 1 140 108.75 H 182 A 5.25 5.25 0 0 1 187.25 114 V 278 A 58.75 58.75 0 0 0 304.75 278 V 114 A 5.25 5.25 0 0 1 310 108.75 H 352 A 5.25 5.25 0 0 1 357.25 114 V 278 A 111.25 111.25 0 0 1 134.75 278 Z"
+          stroke="url(#ul-u-edge)" stroke-width="1.5"/>
+  </g>
+
+  <!-- Sleek tapered Saturn Orbital Sweep -->
+  <path d="M 122 260
+           C 72 306, 66 350, 108 358
+           C 178 370, 326 286, 408 158
+           C 322 270, 182 338, 118 332
+           C 90 328, 92 294, 122 260 Z"
+        fill="url(#ul-orbit-grad)"/>
+
+  <!-- Faceted 4-point AI Spark at the trajectory apex -->
+  <path d="M 418 82
+           Q 421 122 458 126
+           Q 421 130 418 170
+           Q 415 130 378 126
+           Q 415 122 418 82 Z"
+        fill="url(#ul-spark-grad)"/>
+  <path d="M 418 82 Q 421 122 458 126 L 418 126 Z" fill="#FFFFFF" fill-opacity="0.45"/>
+  <path d="M 418 170 Q 415 130 378 126 L 418 126 Z" fill="#A1A1AA" fill-opacity="0.28"/>
+</svg>
