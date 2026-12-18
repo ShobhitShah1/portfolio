@@ -499,6 +499,51 @@ if (hoverPointer.matches && workSection && projectRows.length > 0) {
     window.addEventListener("scroll", () => {
         if (preview.hasAttribute("data-open")) hidePreview();
     }, { passive: true });
+
+    const preloadedShots = new Map();
+    const preloadPreviewImages = () => {
+        if (navigator.connection?.saveData) return;
+        const urls = ["store-assets/play-store.svg", "store-assets/app-store.svg"];
+        for (const row of projectRows) {
+            for (const link of row.querySelectorAll(".project-link, .store-link")) {
+                const href = link.getAttribute("href") || "";
+                const store = href.includes("apps.apple.com") ? "app" : "play";
+                const info = STORE_DATA[store]?.[extractStoreId(href, store)];
+                if (info?.shots) urls.push(...info.shots);
+            }
+        }
+        const queue = [...new Set(urls)];
+        let cursor = 0;
+        const loadNext = () => {
+            if (cursor >= queue.length) return;
+            const src = queue[cursor++];
+            const img = new Image();
+            img.decoding = "async";
+            img.src = src;
+            preloadedShots.set(src, img);
+            const finish = () => {
+                img.decode?.().catch(() => {}).finally(loadNext);
+            };
+            if (img.complete) finish();
+            else {
+                img.addEventListener("load", finish, { once: true });
+                img.addEventListener("error", loadNext, { once: true });
+            }
+        };
+        const workers = Math.min(4, queue.length);
+        for (let i = 0; i < workers; i++) loadNext();
+    };
+
+    const schedulePreload = () => {
+        if ("requestIdleCallback" in window) {
+            requestIdleCallback(preloadPreviewImages, { timeout: 1200 });
+        } else {
+            setTimeout(preloadPreviewImages, 250);
+        }
+    };
+
+    if (document.readyState === "complete") schedulePreload();
+    else window.addEventListener("load", schedulePreload, { once: true });
 }
 
 // Live Surat Time (IST · Asia/Kolkata) + Visitor Offset Tooltip
